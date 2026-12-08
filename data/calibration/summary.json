@@ -1,0 +1,70 @@
+{
+  "models": {
+    "gemini_3_flash": {
+      "routing": {
+        "n": 15,
+        "accuracy_7way": 1.0,
+        "in_domain_exact_recall": 1.0,
+        "out_of_domain_rejection": 1.0,
+        "aggadah_accuracy": 1.0,
+        "avg_input_tokens": 1648.1,
+        "avg_output_tokens": 216.6,
+        "avg_reasoning_tokens": 691.7,
+        "total_cost_usd": 0.03726,
+        "cost_per_amud_usd": 0.002484,
+        "projected_5349_amudim_usd": 13.29,
+        "misses": []
+      },
+      "formalise": {
+        "in_domain_readings": 15,
+        "neg_control_readings": 3,
+        "first_pass_full_ok_rate": 0.4,
+        "first_pass_lean_ok_rate": 0.4667,
+        "first_pass_quote_ok_rate": 0.8667,
+        "post_repair_full_ok_rate": 0.9333,
+        "post_repair_lean_ok_rate": 0.9333,
+        "post_repair_quote_ok_rate": 1.0,
+        "amudim_with_ge2_passing_readings": "5/5",
+        "amudim_with_exact_shared_theorem": "3/5",
+        "aggadah_false_positive_rate": 0.0,
+        "avg_claims_per_passing_reading": 3.57,
+        "total_cost_usd": 0.0578,
+        "cost_per_in_domain_amud_3pass_usd": 0.01076,
+        "projected_3477_halakhic_amudim_3pass_usd": 37.4
+      }
+    },
+    "claude_sonnet_5_5": {
+      "routing": {
+        "n": 15,
+        "accuracy_7way": 1.0,
+        "in_domain_exact_recall": 1.0,
+        "out_of_domain_rejection": 1.0,
+        "aggadah_accuracy": 1.0,
+        "avg_input_tokens": 4.0,
+        "avg_output_tokens": 294.4,
+        "avg_reasoning_tokens": 0.0,
+        "total_cost_usd": 0.0616,
+        "cost_per_amud_usd": 0.004107,
+        "projected_5349_amudim_usd": 21.97,
+        "misses": []
+      },
+      "formalise": {
+        "in_domain_readings": 15,
+        "neg_control_readings": 3,
+        "first_pass_full_ok_rate": 1.0,
+        "first_pass_lean_ok_rate": 1.0,
+        "first_pass_quote_ok_rate": 1.0,
+        "post_repair_full_ok_rate": 1.0,
+        "post_repair_lean_ok_rate": 1.0,
+        "post_repair_quote_ok_rate": 1.0,
+        "amudim_with_ge2_passing_readings": "5/5",
+        "amudim_with_exact_shared_theorem": "3/5",
+        "aggadah_false_positive_rate": 0.0,
+        "avg_claims_per_passing_reading": 3.53,
+        "total_cost_usd": 0.2319,
+        "cost_per_in_domain_amud_3pass_usd": 0.04129,
+        "projected_3477_halakhic_amudim_3pass_usd": 143.56
+      }
+    }
+  }
+}

@@ -1,0 +1,126 @@
+{"task": "routing", "id": "BK_2a", "model": "gemini_3_flash"}
+{"task": "routing", "id": "BK_3b", "model": "gemini_3_flash"}
+{"task": "routing", "id": "Ker_14a", "model": "gemini_3_flash"}
+{"task": "routing", "id": "Yev_3b", "model": "gemini_3_flash"}
+{"task": "routing", "id": "AZ_36a", "model": "gemini_3_flash"}
+{"task": "routing", "id": "Git_36b", "model": "gemini_3_flash"}
+{"task": "routing", "id": "Kid_61a", "model": "gemini_3_flash"}
+{"task": "routing", "id": "Naz_21b", "model": "gemini_3_flash"}
+{"task": "routing", "id": "BK_25a", "model": "gemini_3_flash"}
+{"task": "routing", "id": "BB_23b", "model": "gemini_3_flash"}
+{"task": "routing", "id": "Eruv_2a", "model": "gemini_3_flash"}
+{"task": "routing", "id": "Shab_2a", "model": "gemini_3_flash"}
+{"task": "routing", "id": "Sanh_98a", "model": "gemini_3_flash"}
+{"task": "routing", "id": "Meg_12a", "model": "gemini_3_flash"}
+{"task": "routing", "id": "Git_56a", "model": "gemini_3_flash"}
+{"task": "routing", "id": "BK_2a", "model": "claude_sonnet_5_5"}
+{"task": "routing", "id": "BK_3b", "model": "claude_sonnet_5_5"}
+{"task": "routing", "id": "Ker_14a", "model": "claude_sonnet_5_5"}
+{"task": "routing", "id": "Yev_3b", "model": "claude_sonnet_5_5"}
+{"task": "routing", "id": "AZ_36a", "model": "claude_sonnet_5_5"}
+{"task": "routing", "id": "Git_36b", "model": "claude_sonnet_5_5"}
+{"task": "routing", "id": "Kid_61a", "model": "claude_sonnet_5_5"}
+{"task": "routing", "id": "Naz_21b", "model": "claude_sonnet_5_5"}
+{"task": "routing", "id": "BK_25a", "model": "claude_sonnet_5_5"}
+{"task": "routing", "id": "BB_23b", "model": "claude_sonnet_5_5"}
+{"task": "routing", "id": "Eruv_2a", "model": "claude_sonnet_5_5"}
+{"task": "routing", "id": "Shab_2a", "model": "claude_sonnet_5_5"}
+{"task": "routing", "id": "Sanh_98a", "model": "claude_sonnet_5_5"}
+{"task": "routing", "id": "Meg_12a", "model": "claude_sonnet_5_5"}
+{"task": "routing", "id": "Git_56a", "model": "claude_sonnet_5_5"}
+{"task": "formalise", "id": "BK_2a", "sample": 0, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_2a", "sample": 0, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_2a", "sample": 0, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_2a", "sample": 0, "attempt": 2, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_2a", "sample": 1, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_2a", "sample": 2, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Ker_14a", "sample": 0, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Ker_14a", "sample": 0, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_2a", "sample": 2, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_2a", "sample": 1, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Ker_14a", "sample": 0, "attempt": 2, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_2a", "sample": 1, "attempt": 2, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_2a", "sample": 2, "attempt": 2, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Ker_14a", "sample": 1, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Ker_14a", "sample": 2, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "AZ_36a", "sample": 0, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Ker_14a", "sample": 1, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "AZ_36a", "sample": 0, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Ker_14a", "sample": 2, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Ker_14a", "sample": 1, "attempt": 2, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Ker_14a", "sample": 2, "attempt": 2, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "AZ_36a", "sample": 0, "attempt": 2, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "AZ_36a", "sample": 1, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "AZ_36a", "sample": 2, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Kid_61a", "sample": 0, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "AZ_36a", "sample": 1, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Kid_61a", "sample": 0, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "AZ_36a", "sample": 2, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Kid_61a", "sample": 0, "attempt": 2, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "AZ_36a", "sample": 1, "attempt": 2, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "AZ_36a", "sample": 2, "attempt": 2, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Kid_61a", "sample": 1, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Kid_61a", "sample": 2, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_25a", "sample": 0, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Kid_61a", "sample": 2, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Kid_61a", "sample": 1, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_25a", "sample": 0, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Kid_61a", "sample": 1, "attempt": 2, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Kid_61a", "sample": 2, "attempt": 2, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_25a", "sample": 0, "attempt": 2, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_25a", "sample": 1, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_25a", "sample": 2, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_25a", "sample": 1, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_25a", "sample": 2, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_25a", "sample": 1, "attempt": 2, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_25a", "sample": 2, "attempt": 2, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Git_56a", "sample": 0, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Git_56a", "sample": 1, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Git_56a", "sample": 2, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_2a", "sample": 0, "attempt": 0, "model": "claude_sonnet_5_5"}
+{"task": "formalise", "id": "BK_2a", "sample": 1, "attempt": 0, "model": "claude_sonnet_5_5"}
+{"task": "formalise", "id": "BK_2a", "sample": 2, "attempt": 0, "model": "claude_sonnet_5_5"}
+{"task": "formalise", "id": "Ker_14a", "sample": 0, "attempt": 0, "model": "claude_sonnet_5_5"}
+{"task": "formalise", "id": "Ker_14a", "sample": 1, "attempt": 0, "model": "claude_sonnet_5_5"}
+{"task": "formalise", "id": "Ker_14a", "sample": 2, "attempt": 0, "model": "claude_sonnet_5_5"}
+{"task": "formalise", "id": "AZ_36a", "sample": 0, "attempt": 0, "model": "claude_sonnet_5_5"}
+{"task": "formalise", "id": "AZ_36a", "sample": 1, "attempt": 0, "model": "claude_sonnet_5_5"}
+{"task": "formalise", "id": "AZ_36a", "sample": 2, "attempt": 0, "model": "claude_sonnet_5_5"}
+{"task": "formalise", "id": "Kid_61a", "sample": 0, "attempt": 0, "model": "claude_sonnet_5_5"}
+{"task": "formalise", "id": "Kid_61a", "sample": 1, "attempt": 0, "model": "claude_sonnet_5_5"}
+{"task": "formalise", "id": "Kid_61a", "sample": 2, "attempt": 0, "model": "claude_sonnet_5_5"}
+{"task": "formalise", "id": "BK_25a", "sample": 0, "attempt": 0, "model": "claude_sonnet_5_5"}
+{"task": "formalise", "id": "BK_25a", "sample": 1, "attempt": 0, "model": "claude_sonnet_5_5"}
+{"task": "formalise", "id": "BK_25a", "sample": 2, "attempt": 0, "model": "claude_sonnet_5_5"}
+{"task": "formalise", "id": "Git_56a", "sample": 0, "attempt": 0, "model": "claude_sonnet_5_5"}
+{"task": "formalise", "id": "Git_56a", "sample": 1, "attempt": 0, "model": "claude_sonnet_5_5"}
+{"task": "formalise", "id": "Git_56a", "sample": 2, "attempt": 0, "model": "claude_sonnet_5_5"}
+{"task": "formalise", "id": "BK_2a", "sample": 0, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_2a", "sample": 1, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_2a", "sample": 2, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Ker_14a", "sample": 0, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Ker_14a", "sample": 0, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_2a", "sample": 1, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Ker_14a", "sample": 1, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Ker_14a", "sample": 2, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "AZ_36a", "sample": 0, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "AZ_36a", "sample": 1, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Ker_14a", "sample": 2, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "AZ_36a", "sample": 1, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "AZ_36a", "sample": 0, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "AZ_36a", "sample": 2, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Kid_61a", "sample": 0, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "AZ_36a", "sample": 0, "attempt": 2, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "AZ_36a", "sample": 2, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Kid_61a", "sample": 0, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Kid_61a", "sample": 1, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Kid_61a", "sample": 2, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_25a", "sample": 0, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Kid_61a", "sample": 1, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_25a", "sample": 1, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Kid_61a", "sample": 2, "attempt": 1, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "BK_25a", "sample": 2, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Git_56a", "sample": 0, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Kid_61a", "sample": 2, "attempt": 2, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Git_56a", "sample": 1, "attempt": 0, "model": "gemini_3_flash"}
+{"task": "formalise", "id": "Git_56a", "sample": 2, "attempt": 0, "model": "gemini_3_flash"}

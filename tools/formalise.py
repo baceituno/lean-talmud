@@ -89,14 +89,17 @@ def check_lean_snippet(kernel_mod: str, lean_body: str) -> tuple[bool, str]:
 def verify_quotes(claims: list[dict], seg_map: dict[str, str]) -> list[str]:
     errors = []
     for i, claim in enumerate(claims):
-        ref = claim.get("ref", "")
-        quote = claim.get("quote", "")
+        ref = claim.get("ref", "").strip().strip("[]").strip()
+        quote = claim.get("quote", "").strip()
         if ref not in seg_map:
             errors.append(f"Claim {i}: unknown segment ref `{ref}`")
             continue
         norm_quote = strip_niqqud_and_html(quote)
         norm_seg = strip_niqqud_and_html(seg_map[ref])
-        if not norm_quote or norm_quote not in norm_seg:
+        hebrew_chars = len(re.findall(r"[\u05D0-\u05EA]", norm_quote))
+        if hebrew_chars < 6:
+            errors.append(f"Claim {i} ({ref}): quote too short ({hebrew_chars} Hebrew chars; need >= 6).")
+        elif norm_quote not in norm_seg:
             errors.append(f"Claim {i} ({ref}): quoted words not found verbatim in primary text.")
     return errors
 

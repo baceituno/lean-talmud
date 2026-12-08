@@ -66,11 +66,16 @@ Following `Godel/Kernel`, Layer 2 encodes disputed halakhic opinions (Tannaitic,
 
 ## Scaling Layer 2 across all 37 tractates
 
-`tools/formalise.py` implements the three-pass LLM formalization loop modeled on `Godel/tools/formalise.py`. Given any pluggable reader module defining `read(system: str, user: str, temperature: float) -> str`, it:
+`tools/formalise.py` implements the three-pass LLM formalization loop modeled on `Godel/tools/formalise.py`, and `tools/calibrate.py` benchmarks corpus routing and three-pass Lean 4 formalization on primary Hebrew/Aramaic amudim. See [CALIBRATION.md](CALIBRATION.md) for the complete Stage 2 calibration report and raw JSONL results (`data/calibration/`).
 
-1. Reads a sugya's primary Hebrew/Aramaic segments into one of the five closed Layer 2 kernels three independent times.
-2. Verifies verbatim Hebrew/Aramaic quotation provenance (ignoring HTML and niqqud) and compiles every generated theorem against Lean 4 (`lake env lean`) while rejecting `sorry`, `admit`, `native_decide`, and custom axioms.
-3. Feeds exact Lean diagnostics back for up to two repair rounds and writes all passing readings and consensus outputs to JSONL.
+### Stage 2 calibration results (Lean 4.36.0)
+
+| Model | 7-Way Routing Accuracy (n=15) | Routing Cost / 5,349 Amudim | First-Pass Lean + Quote OK (n=15) | Post-Repair Lean + Quote OK (<=2 repairs) | Aggadah False Positives (`Gittin 56a`, n=3) | 3-Pass Cost / 3,477 Halakhic Amudim |
+|---|---:|---:|---:|---:|---:|---:|
+| `gemini_3_flash` (`low` on formalise) | 100.0% (15/15) | $13.29 | 40.0% (6/15) | 93.3% (14/15) | 0.0% (0/3) | $37.40 |
+| `claude_sonnet_5_5` | 100.0% (15/15) | $21.97 | 100.0% (15/15) | 100.0% (15/15) | 0.0% (0/3) | $143.56 |
+
+Recommended whole-Talmud pipeline: route all 5,349 amudim with `gemini_3_flash` ($13.29), then run cross-family three-pass formalization (2x `gemini_3_flash` + 1x `claude_sonnet_5_5`, ~$73) or full 3x `claude_sonnet_5_5` ($143.56) on in-domain halakhic amudim.
 
 ## Build and audit
 
