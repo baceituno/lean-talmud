@@ -19,3 +19,4 @@ import Talmud.Semantics.Sugyot.Keritot14a
 import Talmud.Semantics.Sugyot.BeitDinLoophole
 import Talmud.Semantics.Sugyot.Gittin74a
 import Talmud.Semantics.Sugyot.DayoAndRov
+import Talmud.Semantics.Corpus.All

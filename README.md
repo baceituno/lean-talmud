@@ -21,9 +21,10 @@ Every theorem in this repository compiles under Lean 4.36.0 (`decide +kernel` or
 | Pinned `תיקו` (open unresolved questions) | 318 | `Talmud/Dialectics/All.lean` |
 | Pinned `תיובתא` (explicit formal refutations) | 308 | `Talmud/Dialectics/All.lean` |
 | Closed Layer 2 semantic kernels | 5 | `Talmud/Semantics/` |
-| Lean 4 files / kernel-verified theorems | 170 / 746 | `Talmud.lean` |
+| Whole-Shas Layer 2 consensus amudim / theorems (34 tractates) | 392 / 1,140 | `Talmud/Semantics/Corpus/All.lean` |
+| Total Lean 4 files / kernel-verified theorems | 205 / 1,893 | `Talmud.lean` |
 
-Full tractate-by-tractate tables are in [REPORT.md](REPORT.md) and machine-readable outputs are in [data/](data/).
+Full tractate-by-tractate tables are in [REPORT.md](REPORT.md) (Layer 1), [CALIBRATION.md](CALIBRATION.md) (Stage 2 calibration), and [LAYER2_REPORT.md](LAYER2_REPORT.md) (whole-Shas Layer 2 formalization), with machine-readable outputs in [data/](data/).
 
 ## Architecture
 
@@ -64,32 +65,30 @@ Following `Godel/Kernel`, Layer 2 encodes disputed halakhic opinions (Tannaitic,
 | `Semantics/Status.lean` | `Sugyot/Gittin74a.lean` (Kiddushin 61a, Gittin 25a & 74a, Beitzah 38a, Nedarim 77a) | `rMeir_vs_rChanina_tenai_kaful`, `impossible_tenai_void_all_shittot`, `bereirah_torah_vs_rabbinic`, `hatarah_retroactive_vs_hafarah_prospective` |
 | `Semantics/MetaRules.lean` | `Sugyot/DayoAndRov.lean` (Bava Kamma 25a, Bava Batra 23b, Ketubot 9a & 15a) | `rTarfon_vs_chachamim_dayo`, `rov_overrides_karov`, `kavua_overrides_both_rov_and_karov`, `sfek_sfeika_requires_independence` |
 
-## Scaling Layer 2 across all 37 tractates
+## Whole-Talmud Layer 2 execution (`Talmud/Semantics/Corpus/`)
 
-`tools/formalise.py` implements the three-pass LLM formalization loop modeled on `Godel/tools/formalise.py`, and `tools/calibrate.py` benchmarks corpus routing and three-pass Lean 4 formalization on primary Hebrew/Aramaic amudim. See [CALIBRATION.md](CALIBRATION.md) for the complete Stage 2 calibration report and raw JSONL results (`data/calibration/`).
+Following calibration ([CALIBRATION.md](CALIBRATION.md)), the high-precision Layer 2 pipeline (`tools/run_layer2.py` + `tools/emit_layer2_lean.py`) ran across all 5,349 non-empty amudim of all 37 tractates ([LAYER2_REPORT.md](LAYER2_REPORT.md)):
 
-### Stage 2 calibration results (Lean 4.36.0)
-
-| Model | 7-Way Routing Accuracy (n=15) | Routing Cost / 5,349 Amudim | First-Pass Lean + Quote OK (n=15) | Post-Repair Lean + Quote OK (<=2 repairs) | Aggadah False Positives (`Gittin 56a`, n=3) | 3-Pass Cost / 3,477 Halakhic Amudim |
-|---|---:|---:|---:|---:|---:|---:|
-| `gemini_3_flash` (`low` on formalise) | 100.0% (15/15) | $13.29 | 40.0% (6/15) | 93.3% (14/15) | 0.0% (0/3) | $37.40 |
-| `claude_sonnet_5_5` | 100.0% (15/15) | $21.97 | 100.0% (15/15) | 100.0% (15/15) | 0.0% (0/3) | $143.56 |
-
-Recommended whole-Talmud pipeline: route all 5,349 amudim with `gemini_3_flash` ($13.29), then run cross-family three-pass formalization (2x `gemini_3_flash` + 1x `claude_sonnet_5_5`, ~$73) or full 3x `claude_sonnet_5_5` ($143.56) on in-domain halakhic amudim.
+1. **Stage 1 routing (`gemini_3_flash`, `reasoning_effort=low`)**: Classified all 5,349/5,349 amudim (0 errors, $5.91) into 1,420 candidate amudim across the five closed kernels (`Status`: 444, `Liability`: 283, `MetaRules`: 263, `Authority`: 224, `Deontic`: 206), 3,591 `OtherHalakha`, and 338 `Aggadah`.
+2. **Stage 2 high-precision 3-pass formalization (`claude_sonnet_5_5`)**: Completed all 4,260/4,260 independent readings (0 API errors, $35.59; $41.50 combined) with 99.32% first-pass and 100.0% post-repair Lean 4.36.0 compilation and verbatim Hebrew/Aramaic quotation provenance.
+3. **Consensus emission (`Talmud/Semantics/Corpus/`)**: All 1,420 candidate amudim reached >= 2/3 majority consensus: 392 consensus-applicable amudim (324 unanimous 3/3, 68 majority 2/3) and 1,028 strictly rejected out-of-kernel amudim (950 unanimous 3/3, 78 majority 2/3). Deterministic emission produced **1,140 verified Lean 4 theorems across 34 tractates** (`Status`: 109 amudim / 307 theorems, `Liability`: 103 / 314, `Deontic`: 103 / 298, `MetaRules`: 52 / 151, `Authority`: 25 / 70), compiled and axiom-checked inside `lake build`.
 
 ## Build and audit
 
 Requirements: Lean 4.36.0 (`elan`) and Python 3.10+ (only needed to re-ingest from Sefaria or regenerate modules).
 
 ```bash
-# Run the full zero-sorry audit, compile all 342 Lean targets, and inspect axioms
+# Run the full zero-sorry audit, compile all 412 Lean targets, and inspect axioms
 ./tools/audit.sh
 
 # Re-ingest all 37 Bavli tractates, 63 Mishnah tractates, and 39 Tanakh books from Sefaria
 python3 tools/ingest_sefaria.py
 
-# Deterministically regenerate all Lean corpus modules, data tables, and REPORT.md
+# Deterministically regenerate all Layer 1 Lean corpus modules, data tables, and REPORT.md
 python3 tools/generate_lean.py
+
+# Deterministically regenerate Layer 2 Corpus Lean modules and LAYER2_REPORT.md from data/layer2/
+python3 tools/emit_layer2_lean.py
 ```
 
 ## Sources and limits

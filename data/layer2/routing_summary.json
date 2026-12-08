@@ -1,0 +1,298 @@
+{
+  "total_expected_amudim": 5349,
+  "total_routed_amudim": 5349,
+  "missing_amudim": 0,
+  "model": "gemini_3_flash",
+  "reasoning_effort": "low",
+  "total_cost_usd": 5.9123,
+  "label_counts": {
+    "OtherHalakha": 3591,
+    "Aggadah": 338,
+    "Authority": 224,
+    "Deontic": 206,
+    "MetaRules": 263,
+    "Status": 444,
+    "Liability": 283
+  },
+  "in_domain_total": 1420,
+  "by_tractate": {
+    "Arakhin": {
+      "OtherHalakha": 57,
+      "Status": 4,
+      "Aggadah": 3,
+      "Authority": 1
+    },
+    "Avodah Zarah": {
+      "Aggadah": 17,
+      "OtherHalakha": 116,
+      "Authority": 9,
+      "MetaRules": 5,
+      "Status": 2,
+      "Deontic": 1
+    },
+    "Bava Batra": {
+      "OtherHalakha": 276,
+      "Liability": 10,
+      "Aggadah": 15,
+      "Authority": 12,
+      "MetaRules": 10,
+      "Status": 27
+    },
+    "Bava Kamma": {
+      "Liability": 185,
+      "OtherHalakha": 26,
+      "MetaRules": 7,
+      "Status": 4,
+      "Authority": 13,
+      "Aggadah": 1
+    },
+    "Bava Metzia": {
+      "OtherHalakha": 185,
+      "MetaRules": 11,
+      "Status": 9,
+      "Deontic": 4,
+      "Liability": 14,
+      "Aggadah": 10,
+      "Authority": 2
+    },
+    "Beitzah": {
+      "OtherHalakha": 65,
+      "MetaRules": 4,
+      "Authority": 3,
+      "Deontic": 1,
+      "Status": 5
+    },
+    "Bekhorot": {
+      "Authority": 2,
+      "OtherHalakha": 97,
+      "MetaRules": 11,
+      "Aggadah": 1,
+      "Deontic": 1,
+      "Liability": 1,
+      "Status": 6
+    },
+    "Berakhot": {
+      "OtherHalakha": 97,
+      "Aggadah": 22,
+      "Authority": 4,
+      "Deontic": 1,
+      "MetaRules": 1
+    },
+    "Chagigah": {
+      "OtherHalakha": 33,
+      "Authority": 3,
+      "Aggadah": 12,
+      "Status": 1,
+      "MetaRules": 2
+    },
+    "Chullin": {
+      "OtherHalakha": 212,
+      "Authority": 6,
+      "MetaRules": 25,
+      "Aggadah": 7,
+      "Status": 8,
+      "Deontic": 21,
+      "Liability": 2
+    },
+    "Eruvin": {
+      "OtherHalakha": 180,
+      "Authority": 4,
+      "Aggadah": 6,
+      "MetaRules": 4,
+      "Status": 11,
+      "Deontic": 2
+    },
+    "Gittin": {
+      "OtherHalakha": 91,
+      "Aggadah": 10,
+      "Authority": 23,
+      "Status": 44,
+      "MetaRules": 2,
+      "Liability": 8
+    },
+    "Horayot": {
+      "Authority": 14,
+      "OtherHalakha": 9,
+      "Aggadah": 1,
+      "Status": 1
+    },
+    "Keritot": {
+      "Deontic": 14,
+      "OtherHalakha": 34,
+      "MetaRules": 4,
+      "Status": 1,
+      "Aggadah": 1
+    },
+    "Ketubot": {
+      "Status": 26,
+      "OtherHalakha": 134,
+      "Authority": 15,
+      "MetaRules": 9,
+      "Liability": 30,
+      "Deontic": 1,
+      "Aggadah": 7
+    },
+    "Kiddushin": {
+      "Status": 34,
+      "MetaRules": 16,
+      "OtherHalakha": 100,
+      "Liability": 2,
+      "Deontic": 5,
+      "Aggadah": 4,
+      "Authority": 1
+    },
+    "Makkot": {
+      "Liability": 11,
+      "MetaRules": 4,
+      "Status": 1,
+      "Authority": 2,
+      "OtherHalakha": 13,
+      "Deontic": 13,
+      "Aggadah": 2
+    },
+    "Megillah": {
+      "OtherHalakha": 44,
+      "Authority": 2,
+      "Aggadah": 14,
+      "Liability": 1
+    },
+    "Meilah": {
+      "OtherHalakha": 35,
+      "MetaRules": 2,
+      "Deontic": 1,
+      "Aggadah": 1,
+      "Status": 2
+    },
+    "Menachot": {
+      "OtherHalakha": 193,
+      "MetaRules": 9,
+      "Deontic": 5,
+      "Aggadah": 4,
+      "Authority": 4,
+      "Status": 2
+    },
+    "Moed Katan": {
+      "OtherHalakha": 46,
+      "Authority": 4,
+      "Aggadah": 4,
+      "Deontic": 1
+    },
+    "Nazir": {
+      "Deontic": 17,
+      "Status": 35,
+      "OtherHalakha": 61,
+      "MetaRules": 14,
+      "Aggadah": 1,
+      "Authority": 1
+    },
+    "Nedarim": {
+      "Deontic": 7,
+      "Status": 127,
+      "OtherHalakha": 36,
+      "Aggadah": 10
+    },
+    "Niddah": {
+      "OtherHalakha": 118,
+      "MetaRules": 12,
+      "Authority": 2,
+      "Status": 7,
+      "Aggadah": 4
+    },
+    "Pesachim": {
+      "OtherHalakha": 183,
+      "Aggadah": 16,
+      "MetaRules": 11,
+      "Deontic": 18,
+      "Liability": 2,
+      "Status": 9,
+      "Authority": 1
+    },
+    "Rosh Hashanah": {
+      "OtherHalakha": 48,
+      "Aggadah": 7,
+      "MetaRules": 1,
+      "Authority": 11
+    },
+    "Sanhedrin": {
+      "Authority": 47,
+      "MetaRules": 17,
+      "Liability": 13,
+      "OtherHalakha": 70,
+      "Deontic": 16,
+      "Status": 5,
+      "Aggadah": 56
+    },
+    "Shabbat": {
+      "OtherHalakha": 258,
+      "Authority": 8,
+      "Deontic": 14,
+      "MetaRules": 3,
+      "Aggadah": 26,
+      "Status": 3
+    },
+    "Shevuot": {
+      "MetaRules": 6,
+      "OtherHalakha": 61,
+      "Deontic": 14,
+      "Status": 8,
+      "Authority": 4,
+      "Liability": 3
+    },
+    "Sotah": {
+      "OtherHalakha": 52,
+      "MetaRules": 13,
+      "Aggadah": 25,
+      "Status": 3,
+      "Deontic": 1,
+      "Authority": 2
+    },
+    "Sukkah": {
+      "OtherHalakha": 99,
+      "Status": 4,
+      "Deontic": 2,
+      "Authority": 1,
+      "Aggadah": 4
+    },
+    "Taanit": {
+      "OtherHalakha": 37,
+      "Aggadah": 21,
+      "Authority": 1
+    },
+    "Tamid": {
+      "OtherHalakha": 15,
+      "Aggadah": 2
+    },
+    "Temurah": {
+      "OtherHalakha": 50,
+      "Deontic": 7,
+      "Status": 4,
+      "Authority": 2,
+      "Aggadah": 1,
+      "MetaRules": 1
+    },
+    "Yevamot": {
+      "OtherHalakha": 123,
+      "Deontic": 27,
+      "MetaRules": 24,
+      "Authority": 19,
+      "Status": 45,
+      "Aggadah": 3,
+      "Liability": 1
+    },
+    "Yoma": {
+      "OtherHalakha": 139,
+      "MetaRules": 6,
+      "Deontic": 4,
+      "Status": 4,
+      "Aggadah": 19,
+      "Authority": 1
+    },
+    "Zevachim": {
+      "OtherHalakha": 198,
+      "Status": 2,
+      "MetaRules": 29,
+      "Deontic": 8,
+      "Aggadah": 1
+    }
+  }
+}

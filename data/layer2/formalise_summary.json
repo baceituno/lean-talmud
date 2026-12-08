@@ -1,0 +1,20 @@
+{
+  "model": "claude_sonnet_5_5",
+  "samples_per_amud": 3,
+  "in_domain_amudim_routed": 1420,
+  "total_readings_expected": 4260,
+  "total_readings_completed": 4260,
+  "first_pass_ok_rate": 0.9932,
+  "post_repair_ok_rate": 1.0,
+  "consensus_applicable_amudim_ge2": 392,
+  "consensus_rejected_not_applicable_ge2": 1028,
+  "consensus_by_kernel": {
+    "Liability": 103,
+    "Deontic": 103,
+    "Authority": 25,
+    "Status": 109,
+    "MetaRules": 52
+  },
+  "total_passing_claims_in_consensus_amudim": 2997,
+  "total_cost_usd": 35.5871
+}

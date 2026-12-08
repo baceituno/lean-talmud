@@ -29,6 +29,9 @@ import Talmud
 #print axioms Talmud.Semantics.Sugyot.BeitDinLoophole.rambam_repeal_iff
 #print axioms Talmud.Semantics.Sugyot.Gittin74a.hatarah_retroactive_vs_hafarah_prospective
 #print axioms Talmud.Semantics.Sugyot.DayoAndRov.rTarfon_vs_chachamim_dayo
+#print axioms Talmud.Semantics.Corpus.routed_amudim_partition
+#print axioms Talmud.Semantics.Corpus.total_consensus_amudim
+#print axioms Talmud.Semantics.Corpus.total_verified_layer2_theorems
 EOF
 
 echo "=== AUDIT PASSED ==="
