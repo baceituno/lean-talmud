@@ -1,0 +1,6 @@
+name = "lean-talmud"
+version = "0.1.0"
+defaultTargets = ["Talmud"]
+
+[[lean_lib]]
+name = "Talmud"

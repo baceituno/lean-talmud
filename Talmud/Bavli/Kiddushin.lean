@@ -1,0 +1,22 @@
+import Talmud.Kernel.Structure
+
+/-! # Babylonian Talmud: Kiddushin (קידושין) -/
+
+namespace Talmud.Bavli.Kiddushin
+
+def shape : TractateShape :=
+  { tractate := .kiddushin
+  , amudSegCounts := [0, 0, 5, 15, 7, 12, 21, 13, 19, 18, 15, 15, 18, 12, 23, 15, 13, 21, 10, 15, 10, 10, 16, 13, 16, 17, 19, 15, 23, 14, 18, 21, 18, 19, 16, 10, 15, 17, 22, 22, 21, 21, 14, 19, 16, 11, 7, 21, 20, 6, 14, 11, 13, 11, 10, 11, 19, 19, 15, 22, 14, 15, 16, 15, 19, 17, 11, 13, 11, 19, 22, 8, 16, 14, 11, 12, 14, 16, 21, 14, 12, 15, 11, 13, 18, 10, 17, 14, 6, 11, 11, 14, 14, 15, 15, 13, 14, 13, 19, 14, 13, 17, 11, 17, 15, 9, 8, 16, 7, 9, 6, 16, 15, 18, 16, 15, 16, 20, 16, 22, 11, 15, 14, 11, 15, 15, 17, 16, 23, 13, 17, 17, 11, 17, 13, 10, 16, 16, 17, 16, 15, 16, 11, 15, 18, 15, 15, 14, 21, 9, 12, 17, 18, 19, 22, 14, 19, 14, 11, 14, 15, 15, 13, 6]
+  , firstAmud := 2
+  , lastAmud := 163
+  , nonEmptyAmudim := 162
+  , totalSegments := 2406
+  , totalWords := 59817 }
+
+def tree : NatTree := (.node 83 13 (.node 42 14 (.node 22 16 (.node 12 18 (.node 7 13 (.node 4 7 (.node 3 15 (.node 2 5 .leaf .leaf) .leaf) (.node 6 21 (.node 5 12 .leaf .leaf) .leaf)) (.node 10 15 (.node 9 18 (.node 8 19 .leaf .leaf) .leaf) (.node 11 15 .leaf .leaf))) (.node 17 21 (.node 15 15 (.node 14 23 (.node 13 12 .leaf .leaf) .leaf) (.node 16 13 .leaf .leaf)) (.node 20 10 (.node 19 15 (.node 18 10 .leaf .leaf) .leaf) (.node 21 10 .leaf .leaf)))) (.node 32 18 (.node 27 15 (.node 25 17 (.node 24 16 (.node 23 13 .leaf .leaf) .leaf) (.node 26 19 .leaf .leaf)) (.node 30 18 (.node 29 14 (.node 28 23 .leaf .leaf) .leaf) (.node 31 21 .leaf .leaf))) (.node 37 17 (.node 35 10 (.node 34 16 (.node 33 19 .leaf .leaf) .leaf) (.node 36 15 .leaf .leaf)) (.node 40 21 (.node 39 22 (.node 38 22 .leaf .leaf) .leaf) (.node 41 21 .leaf .leaf))))) (.node 63 15 (.node 53 11 (.node 48 20 (.node 45 11 (.node 44 16 (.node 43 19 .leaf .leaf) .leaf) (.node 47 21 (.node 46 7 .leaf .leaf) .leaf)) (.node 51 11 (.node 50 14 (.node 49 6 .leaf .leaf) .leaf) (.node 52 13 .leaf .leaf))) (.node 58 15 (.node 56 19 (.node 55 11 (.node 54 10 .leaf .leaf) .leaf) (.node 57 19 .leaf .leaf)) (.node 61 15 (.node 60 14 (.node 59 22 .leaf .leaf) .leaf) (.node 62 16 .leaf .leaf)))) (.node 73 14 (.node 68 11 (.node 66 11 (.node 65 17 (.node 64 19 .leaf .leaf) .leaf) (.node 67 13 .leaf .leaf)) (.node 71 8 (.node 70 22 (.node 69 19 .leaf .leaf) .leaf) (.node 72 16 .leaf .leaf))) (.node 78 21 (.node 76 14 (.node 75 12 (.node 74 11 .leaf .leaf) .leaf) (.node 77 16 .leaf .leaf)) (.node 81 15 (.node 80 12 (.node 79 14 .leaf .leaf) .leaf) (.node 82 11 .leaf .leaf)))))) (.node 124 15 (.node 104 15 (.node 94 15 (.node 89 11 (.node 86 17 (.node 85 10 (.node 84 18 .leaf .leaf) .leaf) (.node 88 6 (.node 87 14 .leaf .leaf) .leaf)) (.node 92 14 (.node 91 14 (.node 90 11 .leaf .leaf) .leaf) (.node 93 15 .leaf .leaf))) (.node 99 14 (.node 97 13 (.node 96 14 (.node 95 13 .leaf .leaf) .leaf) (.node 98 19 .leaf .leaf)) (.node 102 11 (.node 101 17 (.node 100 13 .leaf .leaf) .leaf) (.node 103 17 .leaf .leaf)))) (.node 114 16 (.node 109 9 (.node 107 16 (.node 106 8 (.node 105 9 .leaf .leaf) .leaf) (.node 108 7 .leaf .leaf)) (.node 112 15 (.node 111 16 (.node 110 6 .leaf .leaf) .leaf) (.node 113 18 .leaf .leaf))) (.node 119 22 (.node 117 20 (.node 116 16 (.node 115 15 .leaf .leaf) .leaf) (.node 118 16 .leaf .leaf)) (.node 122 14 (.node 121 15 (.node 120 11 .leaf .leaf) .leaf) (.node 123 11 .leaf .leaf))))) (.node 144 18 (.node 134 13 (.node 129 13 (.node 127 16 (.node 126 17 (.node 125 15 .leaf .leaf) .leaf) (.node 128 23 .leaf .leaf)) (.node 132 11 (.node 131 17 (.node 130 17 .leaf .leaf) .leaf) (.node 133 17 .leaf .leaf))) (.node 139 16 (.node 137 16 (.node 136 16 (.node 135 10 .leaf .leaf) .leaf) (.node 138 17 .leaf .leaf)) (.node 142 11 (.node 141 16 (.node 140 15 .leaf .leaf) .leaf) (.node 143 15 .leaf .leaf)))) (.node 154 22 (.node 149 9 (.node 147 14 (.node 146 15 (.node 145 15 .leaf .leaf) .leaf) (.node 148 21 .leaf .leaf)) (.node 152 18 (.node 151 17 (.node 150 12 .leaf .leaf) .leaf) (.node 153 19 .leaf .leaf))) (.node 159 14 (.node 157 14 (.node 156 19 (.node 155 14 .leaf .leaf) .leaf) (.node 158 11 .leaf .leaf)) (.node 162 13 (.node 161 15 (.node 160 15 .leaf .leaf) .leaf) (.node 163 6 .leaf .leaf)))))))
+
+theorem shape_consistent : shape.consistent = true := by decide +kernel
+
+theorem gaps_exact : shape.gapsInSpan = [] := by decide +kernel
+
+end Talmud.Bavli.Kiddushin

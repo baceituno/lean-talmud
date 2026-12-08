@@ -1,0 +1,41 @@
+{
+  "tractates": 37,
+  "mishnahTractates": 63,
+  "tanakhBooks": 39,
+  "totalAmudim": 5349,
+  "totalSegments": 81793,
+  "totalWords": 1855550,
+  "verifiedRefs": 55548,
+  "danglingRefs": 52,
+  "chapterLevelRefs": 1015,
+  "externalTalmudRefs": 7983,
+  "refsByKind": {
+    "mishnahInTalmud": 2390,
+    "tanakhQuote": 23371,
+    "mesoratHashas": 24062,
+    "mishnahQuote": 4854,
+    "bavliLink": 871
+  },
+  "dialectics": {
+    "mishnah": 2391,
+    "gemara": 2097,
+    "beraita": 3656,
+    "kushya": 3572,
+    "terutz": 1556,
+    "teyuvta": 308,
+    "teiku": 318,
+    "machloket": 1811,
+    "halakha": 1245,
+    "prooftext": 7313
+  },
+  "faults": {
+    "danglingTanakhRef": 51,
+    "openTeiku": 318,
+    "decisiveTeyuvta": 308,
+    "danglingMishnahRef": 1,
+    "emptyAmudInSpan": 1,
+    "nonStandardStart": 1,
+    "unmappedMishnah": 1
+  },
+  "totalFaults": 681
+}
