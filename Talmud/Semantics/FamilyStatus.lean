@@ -169,4 +169,48 @@ Applies ONLY to children of biblically forbidden unions (`arayot` carrying karet
 def childIsMamzer (unionIsKaretOrCapitalArayot : Bool) (eitherParentIsMamzer : Bool) : Bool :=
   unionIsKaretOrCapitalArayot || eitherParentIsMamzer
 
+/-- Kohen marriage restrictions (Leviticus 21:7, Yevamot 61a, SA EH 6):
+An ordinary Kohen may NOT marry a divorcee (`gerushah`), `chalutzah`, or convert (`giyoret`),
+but MAY marry a widow (`almanah`) (only the Kohen Gadol may not). -/
+inductive BrideStatus where
+  | unmarriedBornJewish
+  | widowAlmanah
+  | divorceeGerushah
+  | chalutzah
+  | convertGiyoret
+  deriving DecidableEq, Repr, Inhabited
+
+def kohenMarriagePermitted (isKohenGadol : Bool) (bride : BrideStatus) : Bool :=
+  match bride with
+  | .unmarriedBornJewish => true
+  | .widowAlmanah => !isKohenGadol
+  | .divorceeGerushah | .chalutzah | .convertGiyoret => false
+
+/-- Remarrying one's own divorced wife (`Machazir Gerushato`, Deuteronomy 24:4, Yevamot 11b, SA EH 10):
+Prohibited if she married another man in the interim. -/
+def canRemarryOwnExWife (sheMarriedAnotherManInBetween : Bool) (husbandIsKohen : Bool) : Bool :=
+  (!sheMarriedAnotherManInBetween) && (!husbandIsKohen)
+
+/-- Procreation (`Pru u'Rvu`, Genesis 1:28, Yevamot 61b, SA EH 1:5):
+Beit Hillel (normative Halakha) requires at least 1 son and 1 daughter; Beit Shammai requires 2 sons. -/
+def pruURvuFulfilled (sons : Nat) (daughters : Nat) : Bool :=
+  sons >= 1 && daughters >= 1
+
+/-- Niddah stain rules (`Ketamim`, Niddah 57b–58b, SA YD 190):
+A stain without physical sensation renders a woman Niddah ONLY if found on a white garment susceptible to tumah AND larger than a `gris` (~19mm diameter). -/
+def ketemRendersNiddah
+    (onWhiteGarment : Bool)
+    (surfaceSusceptibleToTumah : Bool)
+    (largerThanGris19mm : Bool)
+    (attributableToNonUterineSource : Bool) : Bool :=
+  onWhiteGarment && surfaceSusceptibleToTumah && largerThanGris19mm && (!attributableToNonUterineSource)
+
+/-- Cherem d'Rabbeinu Gershom (SA EH 1:10, 119:6):
+Prohibits polygamy and divorcing a wife against her will (absent `heter me'ah rabbanim` in extraordinary cases). -/
+def cheremRabbeinuGershomPermitted (isPolygamousSecondWife : Bool) (divorceWithoutWifesConsent : Bool) (hasHeterMeahRabbanim : Bool) : Bool :=
+  if isPolygamousSecondWife || divorceWithoutWifesConsent then
+    hasHeterMeahRabbanim
+  else
+    true
+
 end Talmud.Semantics.FamilyStatus

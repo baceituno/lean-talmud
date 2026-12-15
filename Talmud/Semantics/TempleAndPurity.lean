@@ -196,4 +196,42 @@ def kilayimPermitted (k : KilayimType) (inLandOfIsrael : Bool) : Bool :=
   | .kilEiHaKeremVineyard => false
   | .kilEiBehemahAnimals => false
 
+/-- First fruits (`Bikkurim`, Deuteronomy 26, Mishnah Bikkurim 1:3):
+Brought to the Temple ONLY from the Seven Species of the Land of Israel (wheat, barley, grapes, figs, pomegranates, olives, dates). -/
+inductive CropSpecies where
+  | wheat | barley | grapes | figs | pomegranates | olives | dates
+  | applesOrOtherFruit
+  | vegetables
+  deriving DecidableEq, Repr, Inhabited
+
+def isBikkurimSpecies : CropSpecies → Bool
+  | .wheat | .barley | .grapes | .figs | .pomegranates | .olives | .dates => true
+  | .applesOrOtherFruit | .vegetables => false
+
+/-- Nazirite vow (`Nazir`, Numbers 6, Nazir 5a, 34b):
+Unspecified duration (`stam nezirut`) is 30 days; three prohibitions: grape products, cutting hair, and corpse impurity. -/
+def standardNazirDays (specifiedDays : Nat) : Nat :=
+  if specifiedDays < 30 then 30 else specifiedDays
+
+inductive NazirAct where
+  | consumingGrapeOrWine
+  | cuttingHair
+  | corpseImpurityContact
+  | drinkingBeerOrAppleCider
+  deriving DecidableEq, Repr, Inhabited
+
+def nazirActPermitted : NazirAct → Bool
+  | .consumingGrapeOrWine | .cuttingHair | .corpseImpurityContact => false
+  | .drinkingBeerOrAppleCider => true
+
+/-- Oath conflicting with a Torah commandment (`Mushba v'Omed meHar Sinai`, Shevuot 27a, SA YD 236):
+An oath to fulfill or violate an existing Torah commandment does NOT take effect as a binding Torah `shevuat bitui`. -/
+def oathTakesEffectAsShevuatBitui (conflictsWithOrDuplicatesTorahMitzvah : Bool) : Bool :=
+  !conflictsWithOrDuplicatesTorahMitzvah
+
+/-- Misuse of consecrated Temple property (`Me'ilah`, Leviticus 5:15, Me'ilah 18a):
+Unintentional personal benefit >= 1 perutah from `hekdesh` obligates principal + 1/5 (`chomesh`) + `Asham Me'ilot`. -/
+def meilahObligated (benefitInPerutot : Nat) (wasUnintentional : Bool) (itemIsConsecratedHekdesh : Bool) : Bool :=
+  itemIsConsecratedHekdesh && wasUnintentional && benefitInPerutot >= 1
+
 end Talmud.Semantics.TempleAndPurity

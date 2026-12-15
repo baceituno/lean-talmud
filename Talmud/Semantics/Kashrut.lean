@@ -396,4 +396,45 @@ def bloodRemovalValid (isLiver : Bool) (hoursSinceShechita : Nat) (method : Bloo
   | .broilingTzliyah => true
   | .saltingMelichah => (!isLiver) && (hoursSinceShechita < 72)
 
+/-- Egg blood spot rules (`Dam b'Beitzah`, Chullin 64b, SA YD 66:3–8):
+Fertilized embryo blood forbids the entire egg; in unfertilized commercial eggs, Sephardi Mechaber permits after removing the spot while Ashkenazi Rema customarily discards the whole egg. -/
+def eggWithBloodSpotPermitted (trad : KashrutTradition) (isFertilizedEgg : Bool) (bloodSpotRemoved : Bool) : Bool :=
+  if isFertilizedEgg then
+    false
+  else
+    match trad with
+    | .sephardiMechaber => bloodSpotRemoved
+    | .ashkenaziRema => false
+
+/-- Insects and produce inspection (`Tola'im`, Makkot 16b, SA YD 84):
+Microscopic organisms invisible to the naked eye are permitted (`lo nitnah Torah l'malachei hasharet`);
+produce with common visible infestation (`mi'ut hamatzui`) requires inspection before eating. -/
+def producePermittedWithoutChecking (visibleToNakedEye : Bool) (commonInfestationMiutHaMatzui : Bool) : Bool :=
+  (!visibleToNakedEye) || (!commonInfestationMiutHaMatzui)
+
+/-- Fish and meat danger prohibition (`Sakanah`, Pesachim 76b, SA YD 116:2), and fish with dairy dispute (YD 87:3). -/
+def fishAndMeatTogetherPermitted (cookedOrEatenSimultaneously : Bool) (rinsedMouthAndHandsBetween : Bool) : Bool :=
+  (!cookedOrEatenSimultaneously) && rinsedMouthAndHandsBetween
+
+def fishAndDairyTogetherPermitted (trad : KashrutTradition) : Bool :=
+  match trad with
+  | .sephardiMechaber => false  -- Beit Yosef stringency on fish + milk
+  | .ashkenaziRema => true      -- Rema / Taz / Shach permit fish + dairy
+
+/-- `Marit Ayin` with pareve dairy substitutes (e.g. almond/soy/oat milk or vegan cheese with meat, Ketubot 60a, SA YD 87:3):
+Permitted when clearly identifiable as pareve or widely recognized as a common plant substitute. -/
+def pareveSubstituteWithMeatPermitted (clearlyIdentifiableOrCommonPlantSubstitute : Bool) : Bool :=
+  clearlyIdentifiableOrCommonPlantSubstitute
+
+/-- Shared oven (`Zeiah` steam transfer, SA YD 92:8, 108):
+Baking meat and dairy in the same oven simultaneously without double-wrapping is prohibited; sequential use after cleaning and burn-off (`libun kal`) or 24h + heat cycle is permitted. -/
+def sharedOvenUsePermitted
+    (bakedSimultaneously : Bool)
+    (doubleWrappedSealed : Bool)
+    (ovenCleanAnd24hOrBurnOffCompleted : Bool) : Bool :=
+  if bakedSimultaneously then
+    doubleWrappedSealed
+  else
+    ovenCleanAnd24hOrBurnOffCompleted
+
 end Talmud.Semantics.Kashrut

@@ -188,4 +188,66 @@ Permitted ONLY for genuine human medical or legitimate livelihood need. -/
 def animalDiscomfortPermitted (forHumanMedicalOrLivelihoodNeed : Bool) : Bool :=
   forHumanMedicalOrLivelihoodNeed
 
+/-- Kohen corpse-impurity prohibition (`Tumat Kohanim`, Leviticus 21:1–4, Yevamot 22b, SA YD 369–373):
+A Kohen may become impure ONLY for the 7 immediate relatives (father, mother, wife, son, daughter, brother, unmarried sister) OR an unattended corpse (`met mitzvah`),
+NOT for a brother-in-law, grandparent, cousin, or friend. -/
+inductive KohenDeceasedRelation where
+  | fatherOrMother
+  | wife
+  | sonOrDaughter
+  | brotherOrUnmarriedSister
+  | metMitzvahUnattendedCorpse
+  | marriedSister
+  | brotherInLawOrOtherRelative
+  | nonRelativeFriend
+  deriving DecidableEq, Repr, Inhabited
+
+def kohenMayDefileForDeceased (isKohenGadol : Bool) (rel : KohenDeceasedRelation) : Bool :=
+  match rel with
+  | .metMitzvahUnattendedCorpse => true
+  | .fatherOrMother | .wife | .sonOrDaughter | .brotherOrUnmarriedSister => !isKohenGadol
+  | .marriedSister | .brotherInLawOrOtherRelative | .nonRelativeFriend => false
+
+/-- Circumcision (`Brit Milah`) overriding Shabbat (Shabbat 132a–135b, SA YD 266):
+Overrides Shabbat ONLY on the exact 8th day for a healthy baby born via natural vaginal delivery (not delayed milah, not C-section, not twilight doubt). -/
+def britMilahOverridesShabbat
+    (isExactEighthDay : Bool)
+    (babyHealthy : Bool)
+    (naturalVaginalDelivery : Bool)
+    (clearDayNotBeinHashmashotDoubt : Bool) : Bool :=
+  isExactEighthDay && babyHealthy && naturalVaginalDelivery && clearDayNotBeinHashmashotDoubt
+
+/-- Redemption of the firstborn son (`Pidyon HaBen`, Numbers 18:15–16, Bekhorot 46a–49a, SA YD 305):
+Required on Day 31 ONLY if firstborn male opening the mother's womb (`peter rechem`), natural birth (not C-section), no prior miscarriage/birth, and neither parent is Kohen or Levi. -/
+def pidyonHaBenRequired
+    (isMale : Bool)
+    (mothersFirstOpeningOfWomb : Bool)
+    (naturalBirthNotCSection : Bool)
+    (neitherParentKohenOrLevi : Bool) : Bool :=
+  isMale && mothersFirstOpeningOfWomb && naturalBirthNotCSection && neitherParentKohenOrLevi
+
+/-- Shaving the beard (`Lo Tashchit`, Leviticus 19:27, Makkot 20a–21a, SA YD 181) and permanent tattoos (`Ketovet Ka'aka`, Leviticus 19:28, SA YD 180). -/
+inductive ShavingTool where
+  | straightRazorBlade
+  | scissorsOrLiftAndCutNonRazorElectric
+  | depilatoryCream
+  deriving DecidableEq, Repr, Inhabited
+
+def shavingBeardCornersPermitted (tool : ShavingTool) : Bool :=
+  match tool with
+  | .straightRazorBlade => false
+  | .scissorsOrLiftAndCutNonRazorElectric | .depilatoryCream => true
+
+def permanentInkTattooPermitted (forMedicalSurgicalMarkingOnly : Bool) : Bool :=
+  forMedicalSurgicalMarkingOnly
+
+/-- Honoring Torah scholars and elders (`Mipnei Seivah Takum`, Leviticus 19:32, Kiddushin 32b–33a, SA YD 244):
+Requires standing when a Torah sage or elder (age >= 70) enters within 4 amot. -/
+def mustRiseForElderOrSage (isTorahSage : Bool) (ageYears : Nat) (withinFourAmot : Bool) : Bool :=
+  withinFourAmot && (isTorahSage || ageYears >= 70)
+
+/-- Prohibition of deception (`Genivat Da'at`, Chullin 94a, SA CM 228:6) and duty to rescue (`Lo Ta'amod al Dam Re'echa`, Sanhedrin 73a). -/
+def genivatDaatPermitted (createsFalseImpressionForUnmeritedGratitudeOrGain : Bool) : Bool :=
+  !createsFalseImpressionForUnmeritedGratitudeOrGain
+
 end Talmud.Semantics.EthicsAndNoahide

@@ -244,4 +244,60 @@ Binding in civil/tax/commercial matters when applied non-discriminatorily and no
 def dinaDeMalchutaBinding (isMonetaryOrTaxDomain : Bool) (appliedUniformly : Bool) (contradictsRitualTorahLaw : Bool) : Bool :=
   isMonetaryOrTaxDomain && appliedUniformly && (!contradictsRitualTorahLaw)
 
+/-- Timely payment of employee wages (`Bal Talin`, Leviticus 19:13, Deuteronomy 24:15, Bava Metzia 110b–111a, SA CM 339):
+Violated if the employee demanded payment on time, employer had available funds, no alternative payday was agreed, and payment passed the statutory deadline. -/
+def balTalinViolated
+    (workerDemandedPaymentOnTime : Bool)
+    (employerHadFundsAvailable : Bool)
+    (paidBeforeStatutoryDeadline : Bool)
+    (alternativePaydayAgreed : Bool) : Bool :=
+  workerDemandedPaymentOnTime && employerHadFundsAvailable && (!paidBeforeStatutoryDeadline) && (!alternativePaydayAgreed)
+
+/-- Neighbor's right of first refusal on adjacent real estate (`Bar Metzra`, Bava Metzia 108a, SA CM 175):
+Applies to standard land sales; exempt for gifts, urgent distress sales, or sales to orphans/widows. -/
+def barMetzraRightApplies
+    (isAdjacentNeighbor : Bool)
+    (isStandardSaleNotGift : Bool)
+    (matchesPriceAndTerms : Bool)
+    (isUrgentDistressOrOrphanSale : Bool) : Bool :=
+  isAdjacentNeighbor && isStandardSaleNotGift && matchesPriceAndTerms && (!isUrgentDistressOrOrphanSale)
+
+/-- Judicial court oaths (`Shevuot HaDayanim`, Bava Metzia 3a, Shevuot 40b, SA CM 75, 87). -/
+inductive CourtOathType where
+  | noOathRequired
+  | rabbinicShevuatHeset    -- Complete denial (`kofer bakol`)
+  | torahOathModehBemiktzat -- Partial admission (`modeh bemiktzat`)
+  | torahOathSingleWitness  -- Contradicting one valid witness (`ed echad`)
+  deriving DecidableEq, Repr, Inhabited
+
+def requiredCourtOath (partialAdmission : Bool) (oneValidWitness : Bool) (completeDenial : Bool) : CourtOathType :=
+  if partialAdmission then
+    .torahOathModehBemiktzat
+  else if oneValidWitness then
+    .torahOathSingleWitness
+  else if completeDenial then
+    .rabbinicShevuatHeset
+  else
+    .noOathRequired
+
+/-- Litigating between Jews in secular courts (`Arka'ot`, Gittin 88b, SA CM 26:1–2):
+Prohibited without a Beit Din permit (`heter arka'ot`), which is granted if the defendant refuses a Beit Din summons (`seruv`). -/
+def secularCourtLitigationPermitted (bothPartiesJewish : Bool) (hasBeitDinPermitOrSeruv : Bool) : Bool :=
+  (!bothPartiesJewish) || hasBeitDinPermitOrSeruv
+
+/-- Commercial competition (`Hasagat Gevul`, Bava Batra 21b, SA CM 156:5):
+Permitted unless an outsider completely destroys a local resident's livelihood (`posek chiyuto`) or violates a valid communal ordinance. -/
+def commercialCompetitionPermitted (destroysLivelihoodPosekChiyuto : Bool) (violatesCommunalOrdinance : Bool) : Bool :=
+  (!destroysLivelihoodPosekChiyuto) && (!violatesCommunalOrdinance)
+
+/-- Five payments for bodily injury (`Chamishah Devarim`, Mishnah Bava Kamma 8:1, 83b, SA CM 420):
+1. `Nezek` (depreciation), 2. `Tza'ar` (pain), 3. `Ripui` (medical bills), 4. `Shevet` (lost wages), 5. `Boshet` (humiliation, requires intent). -/
+def boshetHumiliationLiable (actedIntentionallyToHarm : Bool) : Bool :=
+  actedIntentionallyToHarm
+
+/-- Visual privacy between neighbors (`Hezek Re'iyah`, Bava Batra 2a–3a, SA CM 154, 157):
+Neighbors in a shared courtyard can compel building a 4-amah privacy wall (`hezek re'iyah shemei hezek`). -/
+def canCompelPrivacyWall (isSharedCourtyard : Bool) (wallHeightAmot : Nat) : Bool :=
+  isSharedCourtyard && wallHeightAmot < 4
+
 end Talmud.Semantics.CivilLaw

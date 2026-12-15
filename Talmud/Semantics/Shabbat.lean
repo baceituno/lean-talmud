@@ -264,4 +264,56 @@ def evaluateTechum (distanceAmot : Nat) (hasEruvTechumin : Bool) : ShabbatVerdic
   else
     .torahLiable
 
+/-- Electricity and timers on Shabbat (`Mav'ir`, `Boneh`, `Makeh b'Patish`, `Grama`, SA OC 252, Igrot Moshe, Chazon Ish). -/
+inductive ElectricAction where
+  | turnOnIncandescentBulb     -- Glowing filament (`mav'ir` Torah violation)
+  | turnOnLedOrElectronicSwitch -- Closing circuit (`boneh` / `molid` / `makeh b'patish`)
+  | preShabbatTimerShaonShabbat -- Device turns on/off automatically via timer set before Shabbat
+  | indirectGramaForGreatLoss   -- True indirect `grama` mechanism in pressing need/medical setting
+  deriving DecidableEq, Repr, Inhabited
+
+def evaluateShabbatElectricity (act : ElectricAction) (pikuachNefesh : Bool) : ShabbatVerdict :=
+  if pikuachNefesh then
+    .requiredPikuachNefesh
+  else
+    match act with
+    | .turnOnIncandescentBulb => .torahLiable
+    | .turnOnLedOrElectronicSwitch => .rabbinicProhibition
+    | .preShabbatTimerShaonShabbat => .permitted
+    | .indirectGramaForGreatLoss => .permitted
+
+/-- Medicine and healing on Shabbat (`Refuah b'Shabbat`, Shabbat 53b, 109b, SA OC 328). -/
+inductive IllnessSeverity where
+  | lifeThreateningSakanah       -- `Choleh sheyesh bo sakanah`: Torah melachah mandatory
+  | bedriddenOrWholeBodyNonFatal -- `Choleh she'ein bo sakanah`: medicine permitted; Rabbinic via shinui/non-Jew
+  | minorAcheMeichush            -- Minor discomfort: taking medicine prohibited (`shchikat samamanim`), except regular food/healthy preventative
+  deriving DecidableEq, Repr, Inhabited
+
+def takingMedicineOnShabbatPermitted (sev : IllnessSeverity) (isRegularFoodNotMedicine : Bool) : Bool :=
+  match sev with
+  | .lifeThreateningSakanah => true
+  | .bedriddenOrWholeBodyNonFatal => true
+  | .minorAcheMeichush => isRegularFoodNotMedicine
+
+/-- Kiddush and Havdalah rules (Pesachim 100b–106b, SA OC 271–299). -/
+def kiddushValid (hasWineOrChallah : Bool) (volumeAtLeastReviit : Bool) (followedByMealAtSamePlace : Bool) : Bool :=
+  hasWineOrChallah && volumeAtLeastReviit && followedByMealAtSamePlace
+
+/-- Whether eating or drinking (other than plain water before Havdalah) is permitted before Kiddush or Havdalah (SA OC 271:4, 299:1). -/
+def eatingBeforeKiddushOrHavdalahPermitted (isPlainWaterBeforeHavdalah : Bool) (medicalNeed : Bool) : Bool :=
+  isPlainWaterBeforeHavdalah || medicalNeed
+
+/-- Havdalah components required at the conclusion of Shabbat vs. Yom Tov (Pesachim 103a, SA OC 296–298, 491). -/
+def havdalahRequiresSpicesAndFire (exitingShabbat : Bool) : Bool :=
+  exitingShabbat
+
+/-- Knots on Shabbat (`Kosher` / `Matir`, Shabbat 111b–113a, SA OC 317):
+A single bow on top of a single knot (standard shoelace) intended to be untied within 24 hours is permitted; permanent double knots are prohibited. -/
+def knotOnShabbatPermitted (isDoublePermanentKnot : Bool) (intendedToStayOver24Hours : Bool) : Bool :=
+  (!isDoublePermanentKnot) && (!intendedToStayOver24Hours)
+
+/-- Eruv Chatzerot for carrying within a shared residential courtyard/city (Eruvin 2a, 59a, SA OC 366, 382). -/
+def eruvChatzerotValid (hasEnclosureTzuratHaPetach : Bool) (hasSharedFoodEruv : Bool) (hasSecularLeaseSechirutReshut : Bool) : Bool :=
+  hasEnclosureTzuratHaPetach && hasSharedFoodEruv && hasSecularLeaseSechirutReshut
+
 end Talmud.Semantics.Shabbat

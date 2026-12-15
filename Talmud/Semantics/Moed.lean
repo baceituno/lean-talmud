@@ -206,4 +206,65 @@ Missing a complete day (night + following day) forfeits the blessing on remainin
 def canContinueOmerWithBlessing (missedFullDay : Bool) : Bool :=
   !missedFullDay
 
+/-- Chanukah lamp validity (`Ner Chanukah`, Shabbat 21a–23a, Rambam Chanukah 4, SA OC 671–675):
+Requires real flame (oil or wax with wick, NOT electric bulb), >= 30 min burn after `tzeit hakochavim`, and height <= 20 amot. -/
+inductive ChanukahLightSource where
+  | oliveOilAndWick
+  | otherOilAndWick
+  | waxCandle
+  | electricBulb
+  deriving DecidableEq, Repr, Inhabited
+
+def chanukahLampValid (src : ChanukahLightSource) (burnsAtLeast30MinAfterNightfall : Bool) (heightAtMost20Amot : Bool) : Bool :=
+  match src with
+  | .electricBulb => false
+  | .oliveOilAndWick | .otherOilAndWick | .waxCandle =>
+    burnsAtLeast30MinAfterNightfall && heightAtMost20Amot
+
+/-- Chametz owned by a Jew over Pesach (`Chametz she'avar alav haPesach`, Pesachim 28a, SA OC 448:3):
+Forbidden in eating AND benefit after Pesach unless validly sold (`mechirat chametz`) or nullified before Pesach. -/
+def chametzAfterPesachPermitted (ownedByJewDuringPesach : Bool) (soldBeforePesach : Bool) : Bool :=
+  (!ownedByJewDuringPesach) || soldBeforePesach
+
+/-- Pesach Seder core obligations (Mishnah Pesachim 10, SA OC 472–475). -/
+structure PesachSederCase where
+  fourCupsReviitEach : Bool
+  matzahKazayit : Bool
+  marorKazayit : Bool
+  recliningHeseibahForMatzahAndWine : Bool
+  maggidExodusStory : Bool
+  deriving DecidableEq, Repr, Inhabited
+
+def pesachSederFulfilled (p : PesachSederCase) : Bool :=
+  p.fourCupsReviitEach && p.matzahKazayit && p.marorKazayit && p.recliningHeseibahForMatzahAndWine && p.maggidExodusStory
+
+/-- Purim obligations & Megillah scroll validity (Megillah 7a–19a, SA OC 688–696):
+Megillah must be read from a kosher handwritten parchment scroll (NOT a printed Chumash/book);
+Mishloach Manot requires >= 2 ready-to-eat foods to >= 1 recipient; Matanot la'Evyonim requires gifts to >= 2 poor people. -/
+def megillahReadingValid (isKosherHandwrittenParchmentScroll : Bool) (heardEveryWord : Bool) : Bool :=
+  isKosherHandwrittenParchmentScroll && heardEveryWord
+
+def purimGiftsValid (mishloachFoodCount : Nat) (mishloachRecipients : Nat) (poorRecipientsCount : Nat) : Bool :=
+  mishloachFoodCount >= 2 && mishloachRecipients >= 1 && poorRecipientsCount >= 2
+
+/-- Cooking on Yom Tov Friday for Shabbat (`Eruv Tavshilin`, Beitzah 15b, SA OC 527). -/
+def cookingOnYomTovForShabbatPermitted (madeEruvTavshilinBeforeYomTov : Bool) (enoughTimeToFinishBeforeShabbat : Bool) : Bool :=
+  madeEruvTavshilinBeforeYomTov && enoughTimeToFinishBeforeShabbat
+
+/-- Nine Days (1–9 Av) mourning restrictions (Ta'anit 26b, SA OC 551):
+Meat, wine, laundering, and haircuts are prohibited unless it is Shabbat or a `seudat mitzvah` (e.g. Brit Milah / Siyum). -/
+inductive NineDaysAct where
+  | eatingMeatOrWine
+  | launderingClothes
+  | haircutOrShaving
+  | weddingCelebration
+  | ordinaryTorahStudyAndWork
+  deriving DecidableEq, Repr, Inhabited
+
+def nineDaysActPermitted (act : NineDaysAct) (isShabbatOrSeudatMitzvah : Bool) : Bool :=
+  match act with
+  | .ordinaryTorahStudyAndWork => true
+  | .eatingMeatOrWine => isShabbatOrSeudatMitzvah
+  | .launderingClothes | .haircutOrShaving | .weddingCelebration => false
+
 end Talmud.Semantics.Moed

@@ -199,4 +199,90 @@ def tzitzitRequired (corners : Nat) (wornByDay : Bool) (isAdultGarmentSize : Boo
 def tefillinRequired (isAdultMale : Bool) (isShabbatOrYomTov : Bool) (isDaytime : Bool) : Bool :=
   isAdultMale && (!isShabbatOrYomTov) && isDaytime
 
+/-- Zimun quorum for Birkat HaMazon (Berakhot 45a, 49b, SA OC 192–200). -/
+inductive ZimunLevel where
+  | noZimun
+  | standardZimun      -- 3 to 9 adult men (or voluntary 3 women)
+  | zimunWithGodsName  -- 10+ adult men (`Elokeinu`)
+  deriving DecidableEq, Repr, Inhabited
+
+def evaluateZimun (adultMenEatingBread : Nat) (adultWomenOnlyEatingBread : Nat) : ZimunLevel :=
+  if adultMenEatingBread >= 10 then
+    .zimunWithGodsName
+  else if adultMenEatingBread >= 3 then
+    .standardZimun
+  else if adultMenEatingBread == 0 && adultWomenOnlyEatingBread >= 3 then
+    .standardZimun
+  else
+    .noZimun
+
+/-- Number of Torah reading Aliyot by occasion (Megillah 21a, SA OC 135, 282, 423, 619). -/
+inductive TorahReadingOccasion where
+  | weekdayMonThuOrShabbatMincha
+  | roshChodeshOrCholHaMoed
+  | yomTov
+  | yomKippur
+  | shabbatMorning
+  deriving DecidableEq, Repr, Inhabited
+
+def requiredAliyotCount : TorahReadingOccasion → Nat
+  | .weekdayMonThuOrShabbatMincha => 3
+  | .roshChodeshOrCholHaMoed => 4
+  | .yomTov => 5
+  | .yomKippur => 6
+  | .shabbatMorning => 7
+
+/-- Whether omitting an Amidah seasonal/festival insertion requires repeating the Amidah (Berakhot 30b, Ta'anit 3b, SA OC 114, 117, 422, 682). -/
+inductive AmidahOmissionCase where
+  | yaalehVeYavoRoshChodeshMaariv    -- Does NOT repeat (no Kiddush HaChodesh at night, Berakhot 30b)
+  | yaalehVeYavoRoshChodeshShacharit -- MUST repeat
+  | yaalehVeYavoCholHaMoed           -- MUST repeat
+  | alHaNissimChanukahOrPurim        -- Does NOT repeat
+  | mashivHaRuachInWinterAfterMoridHaTal -- Sephardi does not repeat (said Morid HaTal); Ashkenazi repeats if omitted both
+  | vtenTalUMatarInWinter            -- MUST repeat
+  | mashivHaRuachSaidMistakenlyInSummer -- MUST repeat (Ta'anit 3b)
+  deriving DecidableEq, Repr, Inhabited
+
+def omissionRequiresRepeatingAmidah (c : AmidahOmissionCase) : Bool :=
+  match c with
+  | .yaalehVeYavoRoshChodeshMaariv => false
+  | .alHaNissimChanukahOrPurim => false
+  | .mashivHaRuachInWinterAfterMoridHaTal => false
+  | .yaalehVeYavoRoshChodeshShacharit => true
+  | .yaalehVeYavoCholHaMoed => true
+  | .vtenTalUMatarInWinter => true
+  | .mashivHaRuachSaidMistakenlyInSummer => true
+
+/-- Traveler's prayer (`Tefillat HaDerech`, Berakhot 29b, SA OC 110:7):
+Recited with God's name ONLY when traveling outside city limits for at least 1 `parsah` (~4.6 km / 72 min). -/
+def tefillatHaDerechWithShemRequired (outsideCityLimits : Bool) (distanceAtLeastOneParsah : Bool) : Bool :=
+  outsideCityLimits && distanceAtLeastOneParsah
+
+/-- Thanksgiving blessing (`Birkat HaGomel`, Berakhot 54b, SA OC 219):
+Applies to the 4 classic deliveries: sea voyage, desert/intercity flight, recovery from serious illness, release from captivity. -/
+inductive HagomelEvent where
+  | seaVoyage
+  | desertOrIntercityFlight
+  | seriousIllnessRecovery
+  | releaseFromPrison
+  | ordinaryDailyCommute
+  deriving DecidableEq, Repr, Inhabited
+
+def birkatHaGomelRequired (e : HagomelEvent) (minyanPresent : Bool) : Bool :=
+  match e with
+  | .ordinaryDailyCommute => false
+  | _ => minyanPresent
+
+/-- Shehecheyanu blessing criteria (Berakhot 54a, Eruvin 40b, SA OC 223–225). -/
+inductive ShehecheyanuOccasion where
+  | newSeasonalFruit
+  | newImportantGarment
+  | majorFestivalOrHolidayMitzvah
+  | stapleFruitAvailableYearRound
+  deriving DecidableEq, Repr, Inhabited
+
+def shehecheyanuRequired : ShehecheyanuOccasion → Bool
+  | .newSeasonalFruit | .newImportantGarment | .majorFestivalOrHolidayMitzvah => true
+  | .stapleFruitAvailableYearRound => false
+
 end Talmud.Semantics.BerachotAndTefillah

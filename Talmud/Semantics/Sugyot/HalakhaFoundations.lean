@@ -221,4 +221,89 @@ theorem ethics_kibbud_av_shatnez_avelut_and_challah :
     Talmud.Semantics.TempleAndPurity.vowAnnulmentValid false 3 true = true := by
   decide +kernel
 
+-- 11. Extended Shulchan Aruch & Mishneh Torah Coverage (Wave 2 — All 4 Turim)
+theorem shabbat_electricity_medicine_kiddush_and_knots :
+    Talmud.Semantics.Shabbat.evaluateShabbatElectricity .turnOnIncandescentBulb false = .torahLiable ∧
+    Talmud.Semantics.Shabbat.evaluateShabbatElectricity .preShabbatTimerShaonShabbat false = .permitted ∧
+    Talmud.Semantics.Shabbat.evaluateShabbatElectricity .turnOnIncandescentBulb true = .requiredPikuachNefesh ∧
+    Talmud.Semantics.Shabbat.takingMedicineOnShabbatPermitted .bedriddenOrWholeBodyNonFatal false = true ∧
+    Talmud.Semantics.Shabbat.takingMedicineOnShabbatPermitted .minorAcheMeichush false = false ∧
+    Talmud.Semantics.Shabbat.havdalahRequiresSpicesAndFire true = true ∧
+    Talmud.Semantics.Shabbat.havdalahRequiresSpicesAndFire false = false ∧
+    Talmud.Semantics.Shabbat.knotOnShabbatPermitted true true = false := by
+  decide +kernel
+
+theorem berachot_zimun_aliyot_omissions_and_hagomel :
+    Talmud.Semantics.BerachotAndTefillah.evaluateZimun 10 0 = .zimunWithGodsName ∧
+    Talmud.Semantics.BerachotAndTefillah.evaluateZimun 3 0 = .standardZimun ∧
+    Talmud.Semantics.BerachotAndTefillah.requiredAliyotCount .shabbatMorning = 7 ∧
+    Talmud.Semantics.BerachotAndTefillah.omissionRequiresRepeatingAmidah .yaalehVeYavoRoshChodeshMaariv = false ∧
+    Talmud.Semantics.BerachotAndTefillah.omissionRequiresRepeatingAmidah .yaalehVeYavoRoshChodeshShacharit = true ∧
+    Talmud.Semantics.BerachotAndTefillah.omissionRequiresRepeatingAmidah .alHaNissimChanukahOrPurim = false ∧
+    Talmud.Semantics.BerachotAndTefillah.birkatHaGomelRequired .desertOrIntercityFlight true = true := by
+  decide +kernel
+
+theorem moed_chanukah_bulb_pesach_purim_and_eruv_tavshilin :
+    Talmud.Semantics.Moed.chanukahLampValid .electricBulb true true = false ∧
+    Talmud.Semantics.Moed.chanukahLampValid .oliveOilAndWick true true = true ∧
+    Talmud.Semantics.Moed.chametzAfterPesachPermitted true false = false ∧
+    Talmud.Semantics.Moed.megillahReadingValid false true = false ∧
+    Talmud.Semantics.Moed.purimGiftsValid 2 1 2 = true ∧
+    Talmud.Semantics.Moed.cookingOnYomTovForShabbatPermitted false true = false ∧
+    Talmud.Semantics.Moed.nineDaysActPermitted .eatingMeatOrWine true = true ∧
+    Talmud.Semantics.Moed.nineDaysActPermitted .eatingMeatOrWine false = false := by
+  decide +kernel
+
+theorem kashrut_eggs_insects_fish_marit_ayin_and_ovens :
+    Talmud.Semantics.Kashrut.eggWithBloodSpotPermitted .sephardiMechaber false true = true ∧
+    Talmud.Semantics.Kashrut.eggWithBloodSpotPermitted .ashkenaziRema false true = false ∧
+    Talmud.Semantics.Kashrut.producePermittedWithoutChecking false true = true ∧
+    Talmud.Semantics.Kashrut.fishAndMeatTogetherPermitted true false = false ∧
+    Talmud.Semantics.Kashrut.fishAndDairyTogetherPermitted .ashkenaziRema = true ∧
+    Talmud.Semantics.Kashrut.fishAndDairyTogetherPermitted .sephardiMechaber = false ∧
+    Talmud.Semantics.Kashrut.sharedOvenUsePermitted true false true = false ∧
+    Talmud.Semantics.Kashrut.sharedOvenUsePermitted true true false = true := by
+  decide +kernel
+
+theorem family_kohen_marriage_pru_urvu_ketamim_and_cherem :
+    Talmud.Semantics.FamilyStatus.kohenMarriagePermitted false .widowAlmanah = true ∧
+    Talmud.Semantics.FamilyStatus.kohenMarriagePermitted true .widowAlmanah = false ∧
+    Talmud.Semantics.FamilyStatus.kohenMarriagePermitted false .divorceeGerushah = false ∧
+    Talmud.Semantics.FamilyStatus.canRemarryOwnExWife true false = false ∧
+    Talmud.Semantics.FamilyStatus.pruURvuFulfilled 1 1 = true ∧
+    Talmud.Semantics.FamilyStatus.ketemRendersNiddah false true true false = false ∧
+    Talmud.Semantics.FamilyStatus.cheremRabbeinuGershomPermitted true false false = false := by
+  decide +kernel
+
+theorem civil_bal_talin_bar_metzra_oaths_and_arkaot :
+    Talmud.Semantics.CivilLaw.balTalinViolated true true false false = true ∧
+    Talmud.Semantics.CivilLaw.barMetzraRightApplies true true true false = true ∧
+    Talmud.Semantics.CivilLaw.requiredCourtOath true false false = .torahOathModehBemiktzat ∧
+    Talmud.Semantics.CivilLaw.secularCourtLitigationPermitted true false = false ∧
+    Talmud.Semantics.CivilLaw.secularCourtLitigationPermitted true true = true ∧
+    Talmud.Semantics.CivilLaw.commercialCompetitionPermitted false false = true ∧
+    Talmud.Semantics.CivilLaw.canCompelPrivacyWall true 3 = true := by
+  decide +kernel
+
+theorem ethics_kohen_tumah_brit_milah_pidyon_haben_and_shaving :
+    Talmud.Semantics.EthicsAndNoahide.kohenMayDefileForDeceased false .brotherInLawOrOtherRelative = false ∧
+    Talmud.Semantics.EthicsAndNoahide.kohenMayDefileForDeceased false .fatherOrMother = true ∧
+    Talmud.Semantics.EthicsAndNoahide.kohenMayDefileForDeceased true .metMitzvahUnattendedCorpse = true ∧
+    Talmud.Semantics.EthicsAndNoahide.britMilahOverridesShabbat true true true true = true ∧
+    Talmud.Semantics.EthicsAndNoahide.britMilahOverridesShabbat true true false true = false ∧
+    Talmud.Semantics.EthicsAndNoahide.pidyonHaBenRequired true true false true = false ∧
+    Talmud.Semantics.EthicsAndNoahide.shavingBeardCornersPermitted .straightRazorBlade = false ∧
+    Talmud.Semantics.EthicsAndNoahide.mustRiseForElderOrSage false 72 true = true := by
+  decide +kernel
+
+theorem temple_bikkurim_nazir_oaths_and_meilah :
+    Talmud.Semantics.TempleAndPurity.isBikkurimSpecies .grapes = true ∧
+    Talmud.Semantics.TempleAndPurity.isBikkurimSpecies .applesOrOtherFruit = false ∧
+    Talmud.Semantics.TempleAndPurity.standardNazirDays 0 = 30 ∧
+    Talmud.Semantics.TempleAndPurity.nazirActPermitted .consumingGrapeOrWine = false ∧
+    Talmud.Semantics.TempleAndPurity.nazirActPermitted .drinkingBeerOrAppleCider = true ∧
+    Talmud.Semantics.TempleAndPurity.oathTakesEffectAsShevuatBitui true = false ∧
+    Talmud.Semantics.TempleAndPurity.meilahObligated 1 true true = true := by
+  decide +kernel
+
 end Talmud.Semantics.Sugyot.HalakhaFoundations
