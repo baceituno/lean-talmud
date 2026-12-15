@@ -1,10 +1,12 @@
 import Talmud.Semantics.Liability
 import Talmud.Semantics.Status
 import Talmud.Semantics.MetaRules
+import Talmud.Semantics.Mitzvot
+import Talmud.Semantics.CivilLaw
 
 /-! Layer 2 consensus-verified halakhic theorems for Tractate Bava Kamma.
     Generated deterministically from 3-pass `claude_sonnet_5_5` formalization (>= 2/3 consensus).
-    Verified amudim: 89 | Verified theorems: 274 -/
+    Verified amudim: 92 | Verified theorems: 281 -/
 
 namespace Talmud.Semantics.Corpus.BavaKamma
 
@@ -205,6 +207,17 @@ theorem bor_vessels_exempt_standard_rule : computePayment ⟨TortCategory.bor, D
 theorem esh_hidden_item_exempt_omitted : computePayment ⟨TortCategory.esh, Domain.victimDomain, WarningStatus.tam, DamagedObject.hiddenItem, false⟩ = Payment.exempt ∧ computePayment ⟨TortCategory.esh, Domain.victimDomain, WarningStatus.tam, DamagedObject.animalOrProduce, false⟩ = Payment.fullFromBest := by decide +kernel
 
 end Daf_10a
+
+namespace Daf_11b
+open Talmud.Semantics.CivilLaw
+
+/-- [Bava Kamma 11b:8] (machloket, kernel=CivilLaw, app_votes=2/3, stmt_votes=1/3): שומר חנם שמסר לשומר שכר -/
+theorem bk_11b_upgrade_chinam_to_sachar : guardianLiable GuardianShitta.rYehudah GuardianType.shomerChinam LossEvent.geneivahVeaveidah false = false ∧ guardianLiable GuardianShitta.rYehudah GuardianType.shomerSachar LossEvent.geneivahVeaveidah false = true ∧ guardianLiable GuardianShitta.rYehudah GuardianType.shomerSachar LossEvent.ones false = false := by decide +kernel
+
+/-- [Bava Kamma 11b:9] (machloket, kernel=CivilLaw, app_votes=2/3, stmt_votes=1/3): שומר שכר שמסר לשומר חנם -/
+theorem bk_11b_downgrade_sachar_to_chinam : guardianLiable GuardianShitta.rYehudah GuardianType.shomerSachar LossEvent.geneivahVeaveidah false = true ∧ guardianLiable GuardianShitta.rYehudah GuardianType.shomerChinam LossEvent.geneivahVeaveidah false = false ∧ guardianLiable GuardianShitta.rYehudah GuardianType.shomerChinam LossEvent.peshiah false = true := by decide +kernel
+
+end Daf_11b
 
 namespace Daf_13b
 open Talmud.Semantics.Liability
@@ -1035,6 +1048,17 @@ theorem bor_vessel_always_exempt : ∀ (d : Domain) (s : WarningStatus), compute
 
 end Daf_54a
 
+namespace Daf_55a
+open Talmud.Semantics.Mitzvot
+
+/-- [Bava Kamma 55a:12] (memra, kernel=Mitzvot, app_votes=3/3, stmt_votes=1/3): המרביע שני מינים שבים – לוקה -/
+theorem kilayim_breeding_lashes_binds_men_and_women : (({ polarity := .negative, domain := .agriculture, timeBound := false, womenExplicitlyIncluded := false, requiresLandOfIsrael := false, requiresTemple := false, kohanimOnly := false, penalty := .lashes } : MitzvahSpec).penalty = .lashes) ∧ mitzvahObligates ({ polarity := .negative, domain := .agriculture, timeBound := false, womenExplicitlyIncluded := false, requiresLandOfIsrael := false, requiresTemple := false, kohanimOnly := false, penalty := .lashes } : MitzvahSpec) ({ isAdult := true, isWoman := false, isKohen := false, inLandOfIsrael := false, templeStanding := false } : ObligationSubject) = true ∧ mitzvahObligates ({ polarity := .negative, domain := .agriculture, timeBound := false, womenExplicitlyIncluded := false, requiresLandOfIsrael := false, requiresTemple := false, kohanimOnly := false, penalty := .lashes } : MitzvahSpec) ({ isAdult := true, isWoman := true, isKohen := false, inLandOfIsrael := false, templeStanding := false } : ObligationSubject) = true := by decide +kernel
+
+/-- [Bava Kamma 55a:15] (terutz, kernel=Mitzvot, app_votes=3/3, stmt_votes=1/3): ארץ מקום חיובא, חוצה לארץ לא מקום חיובא -/
+theorem land_is_place_of_liability_not_outside : mitzvahObligates ({ polarity := .negative, domain := .agriculture, timeBound := false, womenExplicitlyIncluded := false, requiresLandOfIsrael := true, requiresTemple := false, kohanimOnly := false, penalty := .lashes } : MitzvahSpec) ({ isAdult := true, isWoman := false, isKohen := false, inLandOfIsrael := true, templeStanding := false } : ObligationSubject) = true ∧ mitzvahObligates ({ polarity := .negative, domain := .agriculture, timeBound := false, womenExplicitlyIncluded := false, requiresLandOfIsrael := true, requiresTemple := false, kohanimOnly := false, penalty := .lashes } : MitzvahSpec) ({ isAdult := true, isWoman := false, isKohen := false, inLandOfIsrael := false, templeStanding := false } : ObligationSubject) = false := by decide +kernel
+
+end Daf_55a
+
 namespace Daf_55b
 open Talmud.Semantics.Liability
 
@@ -1249,6 +1273,20 @@ theorem borrowed_cow_shabbat_slaughter_exempt : computePayment ⟨TortCategory.a
 theorem simultaneity_distinguishes_shabbat_slaughter_cases : computePayment ⟨TortCategory.adam, Domain.victimDomain, WarningStatus.tam, DamagedObject.animalOrProduce, false⟩ ≠ computePayment ⟨TortCategory.adam, Domain.victimDomain, WarningStatus.tam, DamagedObject.animalOrProduce, true⟩ := by decide +kernel
 
 end Daf_112a
+
+namespace Daf_114a
+open Talmud.Semantics.CivilLaw
+
+/-- [Bava Kamma 114a:5] (mishnah, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): אם נתייאשו הבעלים – הרי אלו שלו -/
+theorem bk114a_rescuer_keeps_after_despair : mustReturnLostProperty YeiushShitta.abaye ⟨true, true, true, false⟩ = false ∧ mustReturnLostProperty YeiushShitta.rava ⟨true, true, true, false⟩ = false := by decide +kernel
+
+/-- [Bava Kamma 114a:11] (memra, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): אם נתייאשו הבעלים – אין, סתמא – לא -/
+theorem bk114a_no_despair_must_return : mustReturnLostProperty YeiushShitta.abaye ⟨true, true, false, false⟩ = true ∧ mustReturnLostProperty YeiushShitta.rava ⟨true, true, false, false⟩ = true ∧ mustReturnLostProperty YeiushShitta.abaye ⟨true, true, true, false⟩ ≠ mustReturnLostProperty YeiushShitta.abaye ⟨true, true, false, false⟩ := by decide +kernel
+
+/-- [Bava Kamma 114a:12] (terutz, kernel=CivilLaw, app_votes=3/3, stmt_votes=2/3): כיון דאמרי מימר – מייאש -/
+theorem bk114a_israelite_robber_despair_unmarked : mustReturnLostProperty YeiushShitta.abaye ⟨false, true, true, false⟩ = false ∧ mustReturnLostProperty YeiushShitta.rava ⟨false, true, true, false⟩ = false := by decide +kernel
+
+end Daf_114a
 
 namespace Daf_117a
 open Talmud.Semantics.Liability

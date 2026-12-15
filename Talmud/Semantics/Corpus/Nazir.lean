@@ -1,9 +1,11 @@
 import Talmud.Semantics.Deontic
 import Talmud.Semantics.Status
+import Talmud.Semantics.Mitzvot
+import Talmud.Semantics.TempleAndPurity
 
 /-! Layer 2 consensus-verified halakhic theorems for Tractate Nazir.
     Generated deterministically from 3-pass `claude_sonnet_5_5` formalization (>= 2/3 consensus).
-    Verified amudim: 20 | Verified theorems: 55 -/
+    Verified amudim: 23 | Verified theorems: 63 -/
 
 namespace Talmud.Semantics.Corpus.Nazir
 
@@ -230,6 +232,17 @@ theorem one_lav_or_two_lavs_same_override : prohibitionTakesEffect LayeringShitt
 
 end Daf_48b
 
+namespace Daf_54b
+open Talmud.Semantics.TempleAndPurity
+
+/-- [Nazir 54b:6] (memra, kernel=TempleAndPurity, app_votes=2/3, stmt_votes=1/3): וכלים הנוגעים במת -/
+theorem vessel_touching_corpse_becomes_av : transmitTumah TumahLevel.aviAvot PurityTarget.personOrVessel = TumahLevel.av := by decide +kernel
+
+/-- [Nazir 54b:6] (terutz, kernel=TempleAndPurity, app_votes=2/3, stmt_votes=1/3): וכלים הנוגעים במת -/
+theorem terumah_touching_corpse_vessel_becomes_rishon : transmitTumah (transmitTumah TumahLevel.aviAvot PurityTarget.personOrVessel) PurityTarget.terumahFood = TumahLevel.rishon := by decide +kernel
+
+end Daf_54b
+
 namespace Daf_58a
 open Talmud.Semantics.Deontic
 
@@ -257,6 +270,34 @@ theorem nazir_58b_simple_lav_overridden_double_not : asehOverridesLav { simultan
 theorem nazir_58b_hair_removal_rabbinic_tier : Severity.rank Severity.rabbinic < Severity.rank Severity.torahSimple ∧ asehOverridesLav { simultaneous := true, canFulfillBoth := false, lavSeverity := Severity.rabbinic } = true := by decide +kernel
 
 end Daf_58b
+
+namespace Daf_59a
+open Talmud.Semantics.Mitzvot
+
+/-- [Nazir 59a:1] (memra, kernel=Mitzvot, app_votes=3/3, stmt_votes=1/3): המעביר בית השחי ובית הערוה לוקה משום -/
+theorem nazir59a_lo_yilbash_lashes_adult_man : mitzvahObligates (MitzvahSpec.mk .negative .familyAndPersonal false false false false false .lashes) (ObligationSubject.mk true false false false false) = true ∧ (MitzvahSpec.mk .negative .familyAndPersonal false false false false false .lashes).penalty.rank = 1 := by decide +kernel
+
+/-- [Nazir 59a:3] (beraita, kernel=Mitzvot, app_votes=3/3, stmt_votes=1/3): ואשה שמלת איש ותשב בין האנשים -/
+theorem nazir59a_lo_yilbash_binds_adult_woman : mitzvahObligates (MitzvahSpec.mk .negative .familyAndPersonal false false false false false .lashes) (ObligationSubject.mk true true false false false) = true := by decide +kernel
+
+/-- [Nazir 59a:1] (machloket, kernel=Mitzvot, app_votes=3/3, stmt_votes=1/3): הרי זה עובר משום -/
+theorem nazir59a_lashes_stricter_than_mere_prohibition : (MitzvahSpec.mk .negative .familyAndPersonal false false false false false .lashes).penalty.rank > (MitzvahSpec.mk .negative .familyAndPersonal false false false false false .none).penalty.rank := by decide +kernel
+
+end Daf_59a
+
+namespace Daf_61a
+open Talmud.Semantics.Mitzvot
+
+/-- [Nazir 61a:6] (mishnah, kernel=Mitzvot, app_votes=2/3, stmt_votes=1/3): נשים ועבדים יש להן נזירות -/
+theorem nazir_adult_man_and_woman_obligated : mitzvahObligates { polarity := MitzvahPolarity.negative, domain := MitzvahDomain.purity, timeBound := false, womenExplicitlyIncluded := false, requiresLandOfIsrael := false, requiresTemple := false, kohanimOnly := false, penalty := PenaltyGrade.lashes } { isAdult := true, isWoman := true, isKohen := false, inLandOfIsrael := true, templeStanding := true } = true ∧ mitzvahObligates { polarity := MitzvahPolarity.negative, domain := MitzvahDomain.purity, timeBound := false, womenExplicitlyIncluded := false, requiresLandOfIsrael := false, requiresTemple := false, kohanimOnly := false, penalty := PenaltyGrade.lashes } { isAdult := true, isWoman := false, isKohen := false, inLandOfIsrael := true, templeStanding := true } = true := by decide +kernel
+
+/-- [Nazir 61a:7] (kushya, kernel=Mitzvot, app_votes=2/3, stmt_votes=1/3): כל מצוה שהאשה חייבת בה — עבד חייב בה -/
+theorem woman_obligated_implies_male_obligated_positive : ∀ tb inc land temple koh isK l t : Bool, mitzvahObligates { polarity := MitzvahPolarity.positive, domain := MitzvahDomain.purity, timeBound := tb, womenExplicitlyIncluded := inc, requiresLandOfIsrael := land, requiresTemple := temple, kohanimOnly := koh, penalty := PenaltyGrade.none } { isAdult := true, isWoman := true, isKohen := isK, inLandOfIsrael := l, templeStanding := t } = true → mitzvahObligates { polarity := MitzvahPolarity.positive, domain := MitzvahDomain.purity, timeBound := tb, womenExplicitlyIncluded := inc, requiresLandOfIsrael := land, requiresTemple := temple, kohanimOnly := koh, penalty := PenaltyGrade.none } { isAdult := true, isWoman := false, isKohen := isK, inLandOfIsrael := l, templeStanding := t } = true := by decide +kernel
+
+/-- [Nazir 61a:7] (terutz, kernel=Mitzvot, app_votes=2/3, stmt_votes=1/3): כל מצוה שהאשה חייבת בה — עבד חייב בה -/
+theorem converse_fails_time_bound_positive : mitzvahObligates { polarity := MitzvahPolarity.positive, domain := MitzvahDomain.shabbatAndMoed, timeBound := true, womenExplicitlyIncluded := false, requiresLandOfIsrael := false, requiresTemple := false, kohanimOnly := false, penalty := PenaltyGrade.none } { isAdult := true, isWoman := false, isKohen := false, inLandOfIsrael := true, templeStanding := true } = true ∧ mitzvahObligates { polarity := MitzvahPolarity.positive, domain := MitzvahDomain.shabbatAndMoed, timeBound := true, womenExplicitlyIncluded := false, requiresLandOfIsrael := false, requiresTemple := false, kohanimOnly := false, penalty := PenaltyGrade.none } { isAdult := true, isWoman := true, isKohen := false, inLandOfIsrael := true, templeStanding := true } = false := by decide +kernel
+
+end Daf_61a
 
 namespace Daf_62b
 open Talmud.Semantics.Status

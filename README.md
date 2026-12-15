@@ -20,9 +20,10 @@ Every theorem in this repository compiles under Lean 4.36.0 (`decide +kernel` or
 | Kernel-proved dangling cross-references | 52 | `Talmud/Refs/` & `Talmud/Faults/` |
 | Pinned `תיקו` (open unresolved questions) | 318 | `Talmud/Dialectics/All.lean` |
 | Pinned `תיובתא` (explicit formal refutations) | 308 | `Talmud/Dialectics/All.lean` |
-| Closed Layer 2 semantic kernels | 5 | `Talmud/Semantics/` |
-| Whole-Shas Layer 2 consensus amudim / theorems (34 tractates) | 392 / 1,140 | `Talmud/Semantics/Corpus/All.lean` |
-| Total Lean 4 files / kernel-verified theorems | 205 / 1,893 | `Talmud.lean` |
+| Closed Layer 2 semantic kernels | 14 | `Talmud/Semantics/` |
+| Routed into the 14 formal kernels (out of 5,349 amudim) | 4,952 (92.6%) | `data/layer2/routing_v2.jsonl` |
+| Whole-Shas Layer 2 consensus amudim / theorems (35 tractates) | 1,095 / 3,184 | `Talmud/Semantics/Corpus/All.lean` |
+| Total Lean 4 files / kernel-verified theorems | 216 / 3,958 | `Talmud.lean` |
 
 Full tractate-by-tractate tables are in [REPORT.md](REPORT.md) (Layer 1), [CALIBRATION.md](CALIBRATION.md) (Stage 2 calibration), and [LAYER2_REPORT.md](LAYER2_REPORT.md) (whole-Shas Layer 2 formalization), with machine-readable outputs in [data/](data/).
 
@@ -64,21 +65,30 @@ Following `Godel/Kernel`, Layer 2 encodes disputed halakhic opinions (Tannaitic,
 | `Semantics/Authority.lean` | `Sugyot/BeitDinLoophole.lean` (Eduyot 1:5, Avodah Zarah 36a, Gittin 36b, Yevamot 89b–90b) | `rambam_repeal_iff` (necessary and sufficient conditions for repealing an entrenched decree), `no_permanent_torah_repeal`, `shemen_shel_nochrim_lawful_all_readings`, `prozbul_lawful_via_hefker`, `rambam_vs_raavad_on_lapsed_reason`, `every_norm_has_temporary_or_passive_bypass` |
 | `Semantics/Status.lean` | `Sugyot/Gittin74a.lean` (Kiddushin 61a, Gittin 25a & 74a, Beitzah 38a, Nedarim 77a) | `rMeir_vs_rChanina_tenai_kaful`, `impossible_tenai_void_all_shittot`, `bereirah_torah_vs_rabbinic`, `hatarah_retroactive_vs_hafarah_prospective` |
 | `Semantics/MetaRules.lean` | `Sugyot/DayoAndRov.lean` (Bava Kamma 25a, Bava Batra 23b, Ketubot 9a & 15a) | `rTarfon_vs_chachamim_dayo`, `rov_overrides_karov`, `kavua_overrides_both_rov_and_karov`, `sfek_sfeika_requires_independence` |
+| `Semantics/Mitzvot.lean` | `Sugyot/HalakhaFoundations.lean` (Makkot 23b, Kiddushin 29a, Deut 6:4) | `taryag_partition` (248 + 365 = 613), `shema_anchor_valid`, `mitzvahObligates` (time-bound, Land, Temple, Kohen exemptions) |
+| `Semantics/Shabbat.lean` | `Sugyot/HalakhaFoundations.lean` (Shabbat 2a, 73a, Yoma 85b, Eruvin) | `exactly_thirty_nine_melachot`, `pikuach_nefesh_overrides_shabbat`, `carry_private_to_public_torah_liable`, `eruv_permits_karmelit_carry` |
+| `Semantics/Kashrut.lean` | `Sugyot/HalakhaFoundations.lean` (Chullin 59a, 98a, 104b, 113a) | `plain_water_is_kosher_pareve`, `mammal_needs_both_signs`, `fish_fins_and_scales`, `poultry_milk_shittot_separation`, `bitul_shishim` |
+| `Semantics/BerachotAndTefillah.lean` | `Sugyot/HalakhaFoundations.lean` (Berakhot 35a, 44a, Megillah 23b) | `water_blessing_depends_on_thirst`, `bread_hamotzi_birkat_hamazon`, `kaddish_requires_minyan` |
+| `Semantics/Moed.lean` | `Sugyot/HalakhaFoundations.lean` (Pesachim, Yoma, Sukkah 2a, Shabbat 21b) | `yom_kippur_forbids_all_five`, `chanukah_total_lights_both_schools` (36 lights), `sukkah_height_bounds` |
+| `Semantics/FamilyStatus.lean` | `Sugyot/HalakhaFoundations.lean` (Kiddushin 2a, 68a, Gittin 24a, Yevamot, Niddah) | `kiddushin_karet_void_lavim_valid`, `get_must_be_lishmah`, `yibbum_blocked_by_ervah`, `mikveh_forty_seah` |
+| `Semantics/CivilLaw.lean` | `Sugyot/HalakhaFoundations.lean` (Bava Metzia 49b, 93a, 95a, Sanhedrin 17a) | `bealav_imo_exempts_borrower`, `onaah_sixth_thresholds`, `sanhedrin_unanimous_guilty_acquits` |
+| `Semantics/TempleAndPurity.lean` | `Sugyot/HalakhaFoundations.lean` (Zevachim, Pesachim 14a, Orlah, Sheviit) | `tumah_depth_lattice`, `pigul_causes_karet`, `orlah_first_three_years_forbidden` |
+| `Semantics/EthicsAndNoahide.lean` | `Sugyot/HalakhaFoundations.lean` (Sanhedrin 56a, 74a, Ketubot 50a) | `all_seven_noahide_laws`, `three_cardinal_sins_always_martyrdom`, `lashon_hara_vs_toeles` |
 
 ## Whole-Talmud Layer 2 execution (`Talmud/Semantics/Corpus/`)
 
-Following calibration ([CALIBRATION.md](CALIBRATION.md)), the high-precision Layer 2 pipeline (`tools/run_layer2.py` + `tools/emit_layer2_lean.py`) ran across all 5,349 non-empty amudim of all 37 tractates ([LAYER2_REPORT.md](LAYER2_REPORT.md)):
+Following calibration ([CALIBRATION.md](CALIBRATION.md)), the 14-kernel high-precision Layer 2 pipeline (`tools/run_layer2.py` + `tools/run_layer2_v2.py` + `tools/emit_layer2_lean.py`) ran across all 5,349 non-empty amudim of all 37 tractates ([LAYER2_REPORT.md](LAYER2_REPORT.md)):
 
-1. **Stage 1 routing (`gemini_3_flash`, `reasoning_effort=low`)**: Classified all 5,349/5,349 amudim (0 errors, $5.91) into 1,420 candidate amudim across the five closed kernels (`Status`: 444, `Liability`: 283, `MetaRules`: 263, `Authority`: 224, `Deontic`: 206), 3,591 `OtherHalakha`, and 338 `Aggadah`.
-2. **Stage 2 high-precision 3-pass formalization (`claude_sonnet_5_5`)**: Completed all 4,260/4,260 independent readings (0 API errors, $35.59; $41.50 combined) with 99.32% first-pass and 100.0% post-repair Lean 4.36.0 compilation and verbatim Hebrew/Aramaic quotation provenance.
-3. **Consensus emission (`Talmud/Semantics/Corpus/`)**: All 1,420 candidate amudim reached >= 2/3 majority consensus: 392 consensus-applicable amudim (324 unanimous 3/3, 68 majority 2/3) and 1,028 strictly rejected out-of-kernel amudim (950 unanimous 3/3, 78 majority 2/3). Deterministic emission produced **1,140 verified Lean 4 theorems across 34 tractates** (`Status`: 109 amudim / 307 theorems, `Liability`: 103 / 314, `Deontic`: 103 / 298, `MetaRules`: 52 / 151, `Authority`: 25 / 70), compiled and axiom-checked inside `lake build`.
+1. **Stage 1 routing (`gemini_3_flash`, `reasoning_effort=low`)**: Classified all 5,349/5,349 amudim (0 errors, $10.21 combined across v1 and v2) into **4,952 in-kernel candidate amudim (92.6% of Bavli)** across all 14 closed kernels (`TempleAndPurity`: 1,143, `CivilLaw`: 620, `Status`: 444, `FamilyStatus`: 439, `Shabbat`: 426, `Moed`: 337, `Liability`: 283, `MetaRules`: 263, `Authority`: 224, `Kashrut`: 217, `BerachotAndTefillah`: 212, `Deontic`: 206, `Mitzvot`: 82, `EthicsAndNoahide`: 56), leaving only 56 `OtherHalakha` (1.0%) and 341 `Aggadah` (6.4%).
+2. **Stage 2 high-precision 3-pass formalization (`claude_sonnet_5_5`)**: Completed all **14,856 independent readings** (0 API errors, $127.34 formalization; $137.55 combined v1 + v2) with **99.54% first-pass** and **99.99% post-repair** Lean 4.36.0 compilation and verbatim Hebrew/Aramaic quotation provenance.
+3. **Consensus emission (`Talmud/Semantics/Corpus/`)**: Produced **1,095 consensus-verified amudim** (904 unanimous 3/3, 191 majority 2/3) and **3,184 compiled Lean 4 theorems across 35/37 Bavli tractates** (including 552 universally quantified `∀` theorems and 938 exact multi-reading matches), led by `Shabbat` (505 theorems), `TempleAndPurity` (488), `Liability` (314), `Status` (307), `FamilyStatus` (300), and `Deontic` (298). All 434 Lean build targets pass `./tools/audit.sh` with zero `sorry` and zero custom axioms.
 
 ## Build and audit
 
 Requirements: Lean 4.36.0 (`elan`) and Python 3.10+ (only needed to re-ingest from Sefaria or regenerate modules).
 
 ```bash
-# Run the full zero-sorry audit, compile all 412 Lean targets, and inspect axioms
+# Run the full zero-sorry audit, compile all 434 Lean targets, and inspect axioms
 ./tools/audit.sh
 
 # Re-ingest all 37 Bavli tractates, 63 Mishnah tractates, and 39 Tanakh books from Sefaria

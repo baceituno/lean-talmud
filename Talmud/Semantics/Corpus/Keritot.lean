@@ -1,10 +1,26 @@
 import Talmud.Semantics.Deontic
+import Talmud.Semantics.Mitzvot
+import Talmud.Semantics.Kashrut
 
 /-! Layer 2 consensus-verified halakhic theorems for Tractate Keritot.
     Generated deterministically from 3-pass `claude_sonnet_5_5` formalization (>= 2/3 consensus).
-    Verified amudim: 6 | Verified theorems: 20 -/
+    Verified amudim: 8 | Verified theorems: 26 -/
 
 namespace Talmud.Semantics.Corpus.Keritot
+
+namespace Daf_2a
+open Talmud.Semantics.Mitzvot
+
+/-- [Keritot 2a:3] (mishnah, kernel=Mitzvot, app_votes=3/3, stmt_votes=1/3): והפסח והמילה מצות עשה -/
+theorem pesach_positive_karet_obligates_woman : mitzvahObligates (MitzvahSpec.mk .positive .shabbatAndMoed true true false false false .karet) (ObligationSubject.mk true true false true false) = true ∧ (MitzvahSpec.mk .positive .shabbatAndMoed true true false false false .karet).penalty.rank = 3 := by decide +kernel
+
+/-- [Keritot 2a:4] (mishnah, kernel=Mitzvot, app_votes=3/3, stmt_votes=1/3): על אלו חייבין על זדונו כרת -/
+theorem karet_between_lashes_and_court_executions : PenaltyGrade.lashes.rank < PenaltyGrade.karet.rank ∧ PenaltyGrade.deathByHeaven.rank < PenaltyGrade.karet.rank ∧ PenaltyGrade.karet.rank < PenaltyGrade.chenek.rank ∧ PenaltyGrade.karet.rank < PenaltyGrade.sekilah.rank := by decide +kernel
+
+/-- [Keritot 2a:2] (mishnah, kernel=Mitzvot, app_votes=3/3, stmt_votes=1/3): והבא אל המקדש טמא -/
+theorem entering_temple_impure_requires_temple : mitzvahObligates (MitzvahSpec.mk .negative .templeAndSacrifice false false false true false .karet) (ObligationSubject.mk true false true true true) = true ∧ mitzvahObligates (MitzvahSpec.mk .negative .templeAndSacrifice false false false true false .karet) (ObligationSubject.mk true false true true false) = false := by decide +kernel
+
+end Daf_2a
 
 namespace Daf_4a
 open Talmud.Semantics.Deontic
@@ -64,6 +80,20 @@ theorem keritot_14b_yosi_plain_and_kolel_rejected : prohibitionTakesEffect Layer
 theorem keritot_14b_yosi_admits_mosif : prohibitionTakesEffect LayeringShitta.rYosi Severity.torahCapital Severity.torahCapital LayerMechanism.mosif = true ∧ prohibitionTakesEffect LayeringShitta.rShimon Severity.torahCapital Severity.torahCapital LayerMechanism.mosif = false := by decide +kernel
 
 end Daf_14b
+
+namespace Daf_21b
+open Talmud.Semantics.Kashrut
+
+/-- [Keritot 21b:7] (terutz, kernel=Kashrut, app_votes=3/3, stmt_votes=1/3): אלא מאי כולו היתר – דלא בעי שחיטה -/
+theorem keritot_21b_fish_no_shechita_needed : evaluateFoodKosher (⟨.fish, ⟨false, false⟩, ⟨true, true⟩, false, false, false, false⟩ : FoodItem) = DietaryStatus.kosherPareve := by decide +kernel
+
+/-- [Keritot 21b:6] (memra, kernel=Kashrut, app_votes=3/3, stmt_votes=1/3): יצא דם דגים ודם חגבים שכולו היתר -/
+theorem keritot_21b_locust_pareve_without_shechita : evaluateFoodKosher (⟨.kosherLocust, ⟨false, false⟩, ⟨false, false⟩, false, false, false, false⟩ : FoodItem) = DietaryStatus.kosherPareve := by decide +kernel
+
+/-- [Keritot 21b:7] (terutz, kernel=Kashrut, app_votes=3/3, stmt_votes=1/3): דלא בעי שחיטה -/
+theorem keritot_21b_mammal_bird_need_shechita_unlike_fish : evaluateFoodKosher (⟨.fish, ⟨false, false⟩, ⟨true, true⟩, false, false, false, false⟩ : FoodItem) = DietaryStatus.kosherPareve ∧ evaluateFoodKosher (⟨.landMammal, ⟨true, true⟩, ⟨false, false⟩, false, false, false, true⟩ : FoodItem) = DietaryStatus.notKosherTorah ∧ evaluateFoodKosher (⟨.bird, ⟨false, false⟩, ⟨false, false⟩, true, false, false, true⟩ : FoodItem) = DietaryStatus.notKosherTorah := by decide +kernel
+
+end Daf_21b
 
 namespace Daf_23a
 open Talmud.Semantics.Deontic

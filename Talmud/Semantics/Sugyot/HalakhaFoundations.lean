@@ -1,0 +1,145 @@
+import Talmud.Semantics.Mitzvot
+import Talmud.Semantics.Shabbat
+import Talmud.Semantics.Kashrut
+import Talmud.Semantics.BerachotAndTefillah
+import Talmud.Semantics.Moed
+import Talmud.Semantics.FamilyStatus
+import Talmud.Semantics.CivilLaw
+import Talmud.Semantics.TempleAndPurity
+import Talmud.Semantics.EthicsAndNoahide
+
+/-!
+# Headline Formal Theorems Across All 9 New Halakha and Torah Kernels
+
+Every theorem below is verified directly by Lean 4.36.0 (`decide +kernel`) with no placeholders
+or custom axioms.
+-/
+
+namespace Talmud.Semantics.Sugyot.HalakhaFoundations
+
+-- 1. Mitzvot (Makkot 23b, Kiddushin 29a)
+theorem taryag_partition :
+    Talmud.Semantics.Mitzvot.positiveMitzvotCount +
+    Talmud.Semantics.Mitzvot.negativeMitzvotCount =
+    Talmud.Semantics.Mitzvot.totalTorahMitzvot := by
+  decide +kernel
+
+theorem shema_anchor_valid_in_tanakh :
+    Talmud.Semantics.Mitzvot.validPentateuchAnchor .deuteronomy 6 4 = true := by
+  decide +kernel
+
+-- 2. Shabbat (Mishnah Shabbat 7:2, 73a; Shabbat 2a, 6a; Yoma 85b)
+theorem exactly_thirty_nine_melachot :
+    Talmud.Semantics.Shabbat.allMelachot.length = 39 := by
+  decide +kernel
+
+theorem pikuach_nefesh_overrides_all_shabbat_intents :
+    ∀ s ∈ ([.rYehudah, .rShimon] : List Talmud.Semantics.Shabbat.ShabbatShitta),
+    ∀ i ∈ ([.standardIntended, .einahTzrichahLegufah, .davarSheinoMitkaven,
+            .pesikReisha, .pesikReishaDeloNichaLei, .mekalkel, .shinui,
+            .shenayimSheasuha] : List Talmud.Semantics.Shabbat.MelachaIntent),
+      Talmud.Semantics.Shabbat.evaluateMelacha s i true = .requiredPikuachNefesh := by
+  decide +kernel
+
+theorem carrying_private_to_public_torah_liable :
+    Talmud.Semantics.Shabbat.evaluateCarry .reshutHayachid .reshutHarabim false true false false =
+      .torahLiable := by
+  decide +kernel
+
+theorem rShimon_vs_rYehudah_unintended_act :
+    Talmud.Semantics.Shabbat.evaluateMelacha .rShimon .davarSheinoMitkaven false = .permitted ∧
+    Talmud.Semantics.Shabbat.evaluateMelacha .rYehudah .davarSheinoMitkaven false = .rabbinicProhibition := by
+  decide +kernel
+
+-- 3. Kashrut (Leviticus 11, Chullin 59a, 97a–115b)
+theorem plain_water_is_kosher_pareve :
+    Talmud.Semantics.Kashrut.evaluateFoodKosher Talmud.Semantics.Kashrut.plainWater =
+      .kosherPareve := by
+  decide +kernel
+
+theorem mammal_requires_both_signs :
+    Talmud.Semantics.Kashrut.mammalSpeciesKosher ⟨true, true⟩ = true ∧
+    Talmud.Semantics.Kashrut.mammalSpeciesKosher ⟨true, false⟩ = false ∧
+    Talmud.Semantics.Kashrut.mammalSpeciesKosher ⟨false, true⟩ = false := by
+  decide +kernel
+
+theorem bitul_fails_on_beriah_and_davar_sheyesh_lo_matirin :
+    ∀ s ∈ ([.chachamim, .rYehudah] : List Talmud.Semantics.Kashrut.BitulShitta),
+      Talmud.Semantics.Kashrut.mixturePermitted s ⟨1000, 1, false, true, false, false, false⟩ = false ∧
+      Talmud.Semantics.Kashrut.mixturePermitted s ⟨1000, 1, false, false, true, false, false⟩ = false := by
+  decide +kernel
+
+-- 4. Berachot and Tefillah (Berakhot 44a, Megillah 23b)
+theorem water_blessing_depends_on_thirst :
+    Talmud.Semantics.BerachotAndTefillah.firstBlessingOf .waterForThirst = .shehakol ∧
+    Talmud.Semantics.BerachotAndTefillah.firstBlessingOf .waterNotForThirst = .none := by
+  decide +kernel
+
+theorem kaddish_requires_ten_not_nine :
+    Talmud.Semantics.BerachotAndTefillah.liturgicalActPermitted .kaddish 9 = false ∧
+    Talmud.Semantics.BerachotAndTefillah.liturgicalActPermitted .kaddish 10 = true := by
+  decide +kernel
+
+-- 5. Moed (Beitzah 12a, Sukkah 2a, Shabbat 21b)
+theorem yom_kippur_forbids_all_yomtov_acts :
+    ∀ s ∈ ([.beitHillel, .beitShammai] : List Talmud.Semantics.Moed.YomTovShitta),
+    ∀ a ∈ ([.foodPrepOchelNefesh, .carryingNotForFood, .transferExistingFire,
+            .createNewFire, .buildingOrWriting] : List Talmud.Semantics.Moed.YomTovAct),
+      Talmud.Semantics.Moed.yomTovActPermitted s .yomKippur a = false := by
+  decide +kernel
+
+theorem chanukah_total_lights_equal_both_shittot :
+    ([1, 2, 3, 4, 5, 6, 7, 8].map (Talmud.Semantics.Moed.chanukahLights .beitHillel)).foldl (· + ·) 0 = 36 ∧
+    ([1, 2, 3, 4, 5, 6, 7, 8].map (Talmud.Semantics.Moed.chanukahLights .beitShammai)).foldl (· + ·) 0 = 36 := by
+  decide +kernel
+
+-- 6. FamilyStatus (Kiddushin 68a, Yevamot 2a)
+theorem kiddushin_void_on_karet_valid_on_lavim :
+    Talmud.Semantics.FamilyStatus.evaluateKiddushin .beitHillel ⟨.kesef, 1, true, true, .chayaveiKaret⟩ = .void ∧
+    Talmud.Semantics.FamilyStatus.evaluateKiddushin .beitHillel ⟨.kesef, 1, true, true, .chayaveiLavim⟩ = .validButProhibited := by
+  decide +kernel
+
+-- 7. CivilLaw (Bava Metzia 21b, 49b, 93a; Sanhedrin 17a)
+theorem bealav_imo_exempts_all_guardians :
+    ∀ s ∈ ([.rYehudah, .rMeir] : List Talmud.Semantics.CivilLaw.GuardianShitta),
+    ∀ g ∈ ([.shomerChinam, .shomerSachar, .socher, .shoel] : List Talmud.Semantics.CivilLaw.GuardianType),
+    ∀ e ∈ ([.peshiah, .geneivahVeaveidah, .ones, .meitahMachmatMelacha] : List Talmud.Semantics.CivilLaw.LossEvent),
+      Talmud.Semantics.CivilLaw.guardianLiable s g e true = false := by
+  decide +kernel
+
+theorem sanhedrin_unanimous_guilty_acquits :
+    Talmud.Semantics.CivilLaw.capitalConvictionValid 23 23 = false ∧
+    Talmud.Semantics.CivilLaw.capitalConvictionValid 23 13 = true ∧
+    Talmud.Semantics.CivilLaw.capitalConvictionValid 23 12 = false := by
+  decide +kernel
+
+theorem onaah_exact_sixth_boundaries :
+    Talmud.Semantics.CivilLaw.evaluateOnaah 60 69 = .validNoRefund ∧
+    Talmud.Semantics.CivilLaw.evaluateOnaah 60 70 = .validRefundDifference ∧
+    Talmud.Semantics.CivilLaw.evaluateOnaah 60 71 = .voidableSale := by
+  decide +kernel
+
+-- 8. TempleAndPurity (Pesachim 14a, Sotah 29a)
+theorem tumah_depth_separation_chullin_terumah_kodesh :
+    Talmud.Semantics.TempleAndPurity.transmitTumah .sheni .chullinFood = .tahor ∧
+    Talmud.Semantics.TempleAndPurity.transmitTumah .sheni .terumahFood = .shlishi ∧
+    Talmud.Semantics.TempleAndPurity.transmitTumah .shlishi .terumahFood = .tahor ∧
+    Talmud.Semantics.TempleAndPurity.transmitTumah .shlishi .kodeshFood = .revii := by
+  decide +kernel
+
+-- 9. EthicsAndNoahide (Sanhedrin 56a, 74a; Arakhin 15b)
+theorem seven_noahide_laws_count :
+    Talmud.Semantics.EthicsAndNoahide.allNoahideLaws.length = 7 := by
+  decide +kernel
+
+theorem three_cardinal_sins_always_martyrdom :
+    ∀ t ∈ ([.idolatry, .forbiddenRelations, .murder] : List Talmud.Semantics.EthicsAndNoahide.CoercedTransgression),
+      Talmud.Semantics.EthicsAndNoahide.evaluatePikuachNefesh t ⟨false, false, true⟩ = .giveLifeMartyrdom := by
+  decide +kernel
+
+theorem private_coercion_shabbat_and_kashrut_must_live :
+    Talmud.Semantics.EthicsAndNoahide.evaluatePikuachNefesh .shabbatDesecration ⟨false, false, true⟩ = .violateAndLive ∧
+    Talmud.Semantics.EthicsAndNoahide.evaluatePikuachNefesh .eatingNonKosher ⟨false, false, true⟩ = .violateAndLive := by
+  decide +kernel
+
+end Talmud.Semantics.Sugyot.HalakhaFoundations

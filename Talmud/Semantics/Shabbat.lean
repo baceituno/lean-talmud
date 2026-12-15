@@ -1,0 +1,159 @@
+import Talmud.Kernel.Basic
+
+/-!
+# Semantic Kernel 7: Laws of Shabbat and Eruvin
+
+A closed, decidable model of the 39 Avot Melachot (Mishnah Shabbat 7:2, 73a), the four Shabbat
+domains and carrying (`hotza'ah`, Shabbat 2a, 6a, 96b), intent/manner distinctions
+(`melacha she'einah tzrichah legufah`, `davar she'eino mitkaven`, `pesik reisha`, `shinui`,
+`mekalkel`), `muktzeh`, and `pikuach nefesh` (Yoma 85b).
+-/
+
+namespace Talmud.Semantics.Shabbat
+
+/-- The 39 primary categories of creative labor prohibited on Shabbat (Mishnah Shabbat 7:2, 73a). -/
+inductive Melacha where
+  | zorea | choresh | kotzer | meamer | dash | zoreh | borer | tochen | meraked | lash | ofeh
+  | gozez | melaben | menapetz | tzovea | toveh | meisech | osehShteiBateiNirin | oreg | potzea
+  | kosher | matir | tofer | korea | tzad | shochet | mafshit | meabed | memachek | mesartet
+  | mechatech | kotev | mochek | boneh | soter | mechabeh | mavir | makehBepatish | hotzaah
+  deriving DecidableEq, Repr, Inhabited
+
+def allMelachot : List Melacha :=
+  [ .zorea, .choresh, .kotzer, .meamer, .dash, .zoreh, .borer, .tochen, .meraked, .lash, .ofeh,
+    .gozez, .melaben, .menapetz, .tzovea, .toveh, .meisech, .osehShteiBateiNirin, .oreg, .potzea,
+    .kosher, .matir, .tofer, .korea, .tzad, .shochet, .mafshit, .meabed, .memachek, .mesartet,
+    .mechatech, .kotev, .mochek, .boneh, .soter, .mechabeh, .mavir, .makehBepatish, .hotzaah ]
+
+/-- The four halakhic domains for carrying on Shabbat (Shabbat 6a). -/
+inductive ShabbatDomain where
+  | reshutHayachid   -- Private domain (enclosed >= 4x4 tefachim, walls >= 10 tefachim)
+  | reshutHarabim    -- Public domain (wide thoroughfare >= 16 amot)
+  | karmelit         -- Rabbinic semi-public domain
+  | makomPatur       -- Exempt area (< 4x4 tefachim, height >= 3 tefachim)
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Tannaitic dispute governing Shabbat intent and muktzeh (Shabbat 29b, 41b, 93b, 105b). -/
+inductive ShabbatShitta where
+  | rYehudah   -- Strict: `melacha she'einah tzrichah legufah` liable, `davar she'eino mitkaven` forbidden, broader muktzeh
+  | rShimon    -- Lenient: `melacha she'einah tzrichah legufah` exempt (rabbinic), `davar she'eino mitkaven` permitted, narrow muktzeh
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Mental state and manner of performing a melacha. -/
+inductive MelachaIntent where
+  | standardIntended        -- Normal, intentional, constructive performance
+  | einahTzrichahLegufah    -- Performed for a secondary purpose (e.g. digging a pit just for dirt)
+  | davarSheinoMitkaven     -- Unintended possible side-effect (not inevitable)
+  | pesikReisha             -- Unintended but inevitable side-effect, desired/neutral
+  | pesikReishaDeloNichaLei -- Unintended inevitable side-effect, actively undesired
+  | mekalkel                -- Purely destructive with no constructive intent
+  | shinui                  -- Performed in an unusual manner (`kele'achar yad`)
+  | shenayimSheasuha        -- Two people jointly perform an act one person could do alone
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Halakhic status of an act on Shabbat. -/
+inductive ShabbatVerdict where
+  | permitted
+  | rabbinicProhibition   -- Patur aval assur (exempt from chatat, rabbinically forbidden)
+  | torahLiable           -- Chayav chatat / Torah violation
+  | requiredPikuachNefesh -- Mandatory to save human life (Yoma 85b)
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Evaluate a Shabbat melacha under `shitta`, `intent`, and `pikuachNefesh`. -/
+def evaluateMelacha
+    (s : ShabbatShitta)
+    (intent : MelachaIntent)
+    (pikuachNefesh : Bool) : ShabbatVerdict :=
+  if pikuachNefesh then
+    .requiredPikuachNefesh
+  else
+    match intent with
+    | .standardIntended => .torahLiable
+    | .pesikReisha => .torahLiable
+    | .einahTzrichahLegufah =>
+      match s with
+      | .rYehudah => .torahLiable
+      | .rShimon => .rabbinicProhibition
+    | .davarSheinoMitkaven =>
+      match s with
+      | .rYehudah => .rabbinicProhibition
+      | .rShimon => .permitted
+    | .pesikReishaDeloNichaLei => .rabbinicProhibition
+    | .mekalkel => .rabbinicProhibition
+    | .shinui => .rabbinicProhibition
+    | .shenayimSheasuha => .rabbinicProhibition
+
+/-- Evaluate carrying (`hotza'ah` / `hachnasah`) between two domains (Shabbat 2a, 6a, 96b).
+- Moving between `reshutHayachid` and `reshutHarabim` with complete `akirah` and `hanachah` is Torah liable.
+- Moving within `reshutHarabim` >= 4 amot is Torah liable (`movedFourAmot`).
+- Moving to/from `karmelit` is rabbinically prohibited (unless covered by a valid `eruv`).
+- Moving to/from `makomPatur` is permitted.
+- Moving within a single `reshutHayachid` (or shared courtyard with valid `eruv`) is permitted. -/
+def evaluateCarry
+    (fromDom toDom : ShabbatDomain)
+    (movedFourAmotInSame : Bool)
+    (completeAkirahHanachah : Bool)
+    (validEruv : Bool)
+    (pikuachNefesh : Bool) : ShabbatVerdict :=
+  if pikuachNefesh then
+    .requiredPikuachNefesh
+  else if fromDom == .makomPatur || toDom == .makomPatur then
+    .permitted
+  else if fromDom == toDom then
+    match fromDom with
+    | .reshutHayachid => .permitted
+    | .makomPatur => .permitted
+    | .reshutHarabim =>
+      if movedFourAmotInSame then
+        if completeAkirahHanachah then .torahLiable else .rabbinicProhibition
+      else
+        .permitted
+    | .karmelit =>
+      if movedFourAmotInSame && !validEruv then .rabbinicProhibition else .permitted
+  else
+    match fromDom, toDom with
+    | .reshutHayachid, .reshutHarabim | .reshutHarabim, .reshutHayachid =>
+      if completeAkirahHanachah then .torahLiable else .rabbinicProhibition
+    | .karmelit, _ | _, .karmelit =>
+      if validEruv && (fromDom == .reshutHayachid || toDom == .reshutHayachid) then
+        .permitted
+      else
+        .rabbinicProhibition
+    | _, _ => .permitted
+
+/-- Muktzeh categories (Shabbat 44a–47a, 122b–128b). -/
+inductive MuktzehCategory where
+  | notMuktzeh
+  | keliShemelachtoLeheter  -- Utensil used for permitted work
+  | keliShemelachtoLeissur  -- Utensil used for prohibited work (e.g. hammer)
+  | machmatGufu             -- Intrinsically non-utensil (e.g. stones, money)
+  | machmatChesronKis       -- Expensive/fragile tool set aside from ordinary use
+  | nolad                   -- Newly created on Shabbat (e.g. egg laid on Shabbat)
+  deriving DecidableEq, Repr, Inhabited
+
+inductive MovePurpose where
+  | forPermittedUse   -- Letzorech gufo
+  | forItsSpace       -- Letzorech mekomo
+  | toProtectFromLoss -- Mechamat tzel / loss
+  | noNeed
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Whether moving an item is permitted under standard Muktzeh rules (Shabbat 123b–124a). -/
+def canMoveMuktzeh (s : ShabbatShitta) (cat : MuktzehCategory) (purpose : MovePurpose) : Bool :=
+  match cat with
+  | .notMuktzeh => true
+  | .keliShemelachtoLeheter =>
+    match purpose with
+    | .noNeed => false
+    | _ => true
+  | .keliShemelachtoLeissur =>
+    match purpose with
+    | .forPermittedUse | .forItsSpace => true
+    | .toProtectFromLoss | .noNeed => false
+  | .machmatGufu | .machmatChesronKis => false
+  | .nolad =>
+    match s with
+    | .rYehudah => false
+    | .rShimon => purpose == .forPermittedUse || purpose == .forItsSpace
+
+end Talmud.Semantics.Shabbat

@@ -1,10 +1,25 @@
 import Talmud.Semantics.Authority
+import Talmud.Semantics.Shabbat
 
 /-! Layer 2 consensus-verified halakhic theorems for Tractate Moed Katan.
     Generated deterministically from 3-pass `claude_sonnet_5_5` formalization (>= 2/3 consensus).
-    Verified amudim: 1 | Verified theorems: 4 -/
+    Verified amudim: 2 | Verified theorems: 7 -/
 
 namespace Talmud.Semantics.Corpus.MoedKatan
+
+namespace Daf_2b
+open Talmud.Semantics.Shabbat
+
+/-- [Moed Katan 2b:3] (machloket, kernel=Shabbat, app_votes=3/3, stmt_votes=3/3): המנכש והמשקה מים לזרעים בשבת -/
+theorem rabba_rav_yosef_distinct_melachot : Melacha.choresh ∈ allMelachot ∧ Melacha.zorea ∈ allMelachot ∧ Melacha.choresh ≠ Melacha.zorea := by decide +kernel
+
+/-- [Moed Katan 2b:5] (kushya, kernel=Shabbat, app_votes=3/3, stmt_votes=1/3): לדידך קשיא ולרב יוסף קשיא -/
+theorem standard_intended_liable_under_both_shittot : ∀ s : ShabbatShitta, evaluateMelacha s MelachaIntent.standardIntended false = ShabbatVerdict.torahLiable := by intro s; cases s <;> rfl
+
+/-- [Moed Katan 2b:6] (memra, kernel=Shabbat, app_votes=3/3, stmt_votes=1/3): זומר וצריך לעצים -/
+theorem kotzer_distinct_from_choresh_and_zorea : Melacha.kotzer ∈ allMelachot ∧ Melacha.kotzer ≠ Melacha.zorea ∧ Melacha.kotzer ≠ Melacha.choresh := by decide +kernel
+
+end Daf_2b
 
 namespace Daf_3b
 open Talmud.Semantics.Authority

@@ -1,9 +1,11 @@
 import Talmud.Semantics.Liability
 import Talmud.Semantics.Authority
+import Talmud.Semantics.BerachotAndTefillah
+import Talmud.Semantics.Moed
 
 /-! Layer 2 consensus-verified halakhic theorems for Tractate Megillah.
     Generated deterministically from 3-pass `claude_sonnet_5_5` formalization (>= 2/3 consensus).
-    Verified amudim: 2 | Verified theorems: 6 -/
+    Verified amudim: 4 | Verified theorems: 12 -/
 
 namespace Talmud.Semantics.Corpus.Megillah
 
@@ -21,6 +23,20 @@ theorem lesser_rabbis_cannot_uproot_and_wisdom_alone_insufficient : actionLawful
 
 end Daf_2a
 
+namespace Daf_5b
+open Talmud.Semantics.Moed
+
+/-- [Megillah 5b:9] (memra, kernel=Moed, app_votes=2/3, stmt_votes=1/3): מלאכה לא קבילו עלייהו -/
+theorem purim_melacha_not_accepted : ∀ s : YomTovShitta, yomTovActPermitted s Festival.purim YomTovAct.buildingOrWriting = true := by intro s; cases s <;> rfl
+
+/-- [Megillah 5b:10] (memra, kernel=Moed, app_votes=2/3, stmt_votes=1/3): לעשות אותם ימי משתה ושמחה -/
+theorem purim_not_yomtov_unlike_pesach : isBiblicalYomTovOrFast Festival.purim = false ∧ isBiblicalYomTovOrFast Festival.pesach = true ∧ yomTovActPermitted YomTovShitta.beitHillel Festival.purim YomTovAct.buildingOrWriting = true ∧ yomTovActPermitted YomTovShitta.beitHillel Festival.pesach YomTovAct.buildingOrWriting = false := by decide +kernel
+
+/-- [Megillah 5b:3] (beraita, kernel=Moed, app_votes=2/3, stmt_votes=1/3): מלמד שאסור בעשיית מלאכה -/
+theorem yomtov_forbids_melacha_but_allows_food : ∀ s : YomTovShitta, yomTovActPermitted s Festival.sukkot YomTovAct.buildingOrWriting = false ∧ yomTovActPermitted s Festival.sukkot YomTovAct.foodPrepOchelNefesh = true := by intro s; cases s <;> exact ⟨rfl, rfl⟩
+
+end Daf_5b
+
 namespace Daf_7b
 open Talmud.Semantics.Liability
 
@@ -34,5 +50,19 @@ theorem capital_cases_all_equal_payment : ∀ c d : TortCase, c.simultaneousCapi
 theorem capital_flag_flips_payment_to_exempt : computePayment ⟨TortCategory.adam, Domain.publicDomain, WarningStatus.tam, DamagedObject.animalOrProduce, true⟩ = Payment.exempt ∧ computePayment ⟨TortCategory.adam, Domain.publicDomain, WarningStatus.tam, DamagedObject.animalOrProduce, false⟩ = Payment.fullFromBest := by decide +kernel
 
 end Daf_7b
+
+namespace Daf_23b
+open Talmud.Semantics.BerachotAndTefillah
+
+/-- [Megillah 23b:4] (mishnah, kernel=BerachotAndTefillah, app_votes=3/3, stmt_votes=2/3): ואין קורין בתורה -/
+theorem torah_reading_needs_ten : liturgicalActPermitted LiturgicalAct.torahReading 9 = false ∧ liturgicalActPermitted LiturgicalAct.torahReading 10 = true := by decide +kernel
+
+/-- [Megillah 23b:4] (mishnah, kernel=BerachotAndTefillah, app_votes=3/3, stmt_votes=1/3): ואין נושאין את כפיהם -/
+theorem priestly_blessing_needs_ten_unlike_private_amidah : liturgicalActPermitted LiturgicalAct.priestlyBlessing 9 = false ∧ liturgicalActPermitted LiturgicalAct.privateAmidah 1 = true := by decide +kernel
+
+/-- [Megillah 23b:6] (memra, kernel=BerachotAndTefillah, app_votes=3/3, stmt_votes=2/3): כל דבר שבקדושה לא יהא פחות מעשרה -/
+theorem minyan_acts_forbidden_below_ten : ∀ a : LiturgicalAct, requiresMinyan a = true → liturgicalActPermitted a 9 = false := by intro a h; cases a <;> simp_all [requiresMinyan, liturgicalActPermitted]
+
+end Daf_23b
 
 end Talmud.Semantics.Corpus.Megillah

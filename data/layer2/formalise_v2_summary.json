@@ -1,0 +1,24 @@
+{
+  "model": "claude_sonnet_5_5",
+  "samples_per_amud": 3,
+  "in_domain_amudim_routed": 3532,
+  "total_readings_expected": 10596,
+  "total_readings_completed": 10596,
+  "first_pass_ok_rate": 0.9962,
+  "post_repair_ok_rate": 0.9999,
+  "consensus_applicable_amudim_ge2": 703,
+  "consensus_rejected_not_applicable_ge2": 2829,
+  "consensus_by_kernel": {
+    "Mitzvot": 32,
+    "Shabbat": 168,
+    "Kashrut": 60,
+    "BerachotAndTefillah": 41,
+    "Moed": 46,
+    "FamilyStatus": 106,
+    "CivilLaw": 62,
+    "TempleAndPurity": 173,
+    "EthicsAndNoahide": 15
+  },
+  "total_passing_claims_in_consensus_amudim": 5396,
+  "total_cost_usd": 91.757
+}

@@ -1,9 +1,13 @@
 import Talmud.Semantics.Deontic
 import Talmud.Semantics.Status
+import Talmud.Semantics.Kashrut
+import Talmud.Semantics.CivilLaw
+import Talmud.Semantics.TempleAndPurity
+import Talmud.Semantics.EthicsAndNoahide
 
 /-! Layer 2 consensus-verified halakhic theorems for Tractate Nedarim.
     Generated deterministically from 3-pass `claude_sonnet_5_5` formalization (>= 2/3 consensus).
-    Verified amudim: 22 | Verified theorems: 61 -/
+    Verified amudim: 27 | Verified theorems: 76 -/
 
 namespace Talmud.Semantics.Corpus.Nedarim
 
@@ -151,6 +155,76 @@ theorem hatarah_retroactive_hafarah_prospective : violatesVow CancelMode.hafarah
 theorem valid_conditional_get_follows_condition : conditionalActHolds TenaiShitta.rMeir ⟨true, true, true, true, true⟩ true = true ∧ conditionalActHolds TenaiShitta.rMeir ⟨true, true, true, true, true⟩ false = false := by decide +kernel
 
 end Daf_27a
+
+namespace Daf_31b
+open Talmud.Semantics.CivilLaw
+
+/-- [Nedarim 31b:2] (beraita, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): נאנסו בהליכה — חייב -/
+theorem nedarim_31b_going_liable_ones : guardianLiable GuardianShitta.rYehudah GuardianType.shoel LossEvent.ones false = true := by decide +kernel
+
+/-- [Nedarim 31b:3] (beraita, kernel=CivilLaw, app_votes=3/3, stmt_votes=2/3): בחזרה — פטור, מפני שהוא כנושא שכר -/
+theorem nedarim_31b_return_exempt_paid_guardian : guardianLiable GuardianShitta.rYehudah GuardianType.shomerSachar LossEvent.ones false = false ∧ guardianLiable GuardianShitta.rYehudah GuardianType.shomerSachar LossEvent.geneivahVeaveidah false = true := by decide +kernel
+
+/-- [Nedarim 31b:4] (kushya, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): נאנסו בהליכה חייב, בחזרה פטור -/
+theorem nedarim_31b_going_return_differ : guardianLiable GuardianShitta.rMeir GuardianType.shoel LossEvent.ones false ≠ guardianLiable GuardianShitta.rMeir GuardianType.shomerSachar LossEvent.ones false := by decide +kernel
+
+/-- [Nedarim 31b:5] (terutz, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): חזרה דספסירא — הולכה היא -/
+theorem nedarim_31b_broker_return_is_going : guardianLiable GuardianShitta.rYehudah GuardianType.shoel LossEvent.ones false = true ∧ guardianLiable GuardianShitta.rYehudah GuardianType.shoel LossEvent.ones true = false := by decide +kernel
+
+end Daf_31b
+
+namespace Daf_44b
+open Talmud.Semantics.TempleAndPurity
+
+/-- [Nedarim 44b:3] (beraita, kernel=TempleAndPurity, app_votes=3/3, stmt_votes=3/3): ופטור מן המעשר -/
+theorem hefker_vineyard_exempt_from_maaser : ∀ p : ProduceCase, p.ownedNotOwnerlessHefker = false → obligatedInTerumahMaaser p = false := by intro p; rcases p with ⟨a, b, c, d, e, f⟩; cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases f <;> decide
+
+/-- [Nedarim 44b:4] (kushya, kernel=TempleAndPurity, app_votes=3/3, stmt_votes=2/3): אמאי פטור מן המעשר -/
+theorem maaser_obligation_requires_ownership : ∀ p : ProduceCase, obligatedInTerumahMaaser p = true → p.ownedNotOwnerlessHefker = true := by intro p; rcases p with ⟨a, b, c, d, e, f⟩; cases a <;> cases b <;> cases c <;> cases d <;> cases e <;> cases f <;> decide
+
+/-- [Nedarim 44b:2] (terutz, kernel=TempleAndPurity, app_votes=3/3, stmt_votes=2/3): עשר מיניה וביה -/
+theorem owned_vs_hefker_maaser_distinction : obligatedInTerumahMaaser { inLandOfIsrael := true, grownFromGround := true, edibleHumanFood := true, ownedNotOwnerlessHefker := true, finishedProcessing := true, isShemittahProduce := false } = true ∧ obligatedInTerumahMaaser { inLandOfIsrael := true, grownFromGround := true, edibleHumanFood := true, ownedNotOwnerlessHefker := false, finishedProcessing := true, isShemittahProduce := false } = false := by decide +kernel
+
+end Daf_44b
+
+namespace Daf_58a
+open Talmud.Semantics.Kashrut
+
+/-- [Nedarim 58a:1] (mishnah, kernel=Kashrut, app_votes=3/3, stmt_votes=1/3): לא נתנו בהן חכמים שיעור -/
+theorem nedarim_58a_matirin_no_bitul : mixturePermitted BitulShitta.chachamim ({ permittedParts := 60, forbiddenParts := 1, sameSpecies := true, isBeriah := false, davarSheyeshLoMatirin := false, intentional := false, forbiddenIsChametzOnPesach := false } : MixtureCase) = true ∧ mixturePermitted BitulShitta.chachamim ({ permittedParts := 60, forbiddenParts := 1, sameSpecies := true, isBeriah := false, davarSheyeshLoMatirin := true, intentional := false, forbiddenIsChametzOnPesach := false } : MixtureCase) = false := by decide +kernel
+
+/-- [Nedarim 58a:1] (mishnah, kernel=Kashrut, app_votes=3/3, stmt_votes=1/3): וכל דבר שאין לו מתירין -/
+theorem nedarim_58a_no_matirin_has_shiur : mixturePermitted BitulShitta.chachamim ({ permittedParts := 59, forbiddenParts := 1, sameSpecies := false, isBeriah := false, davarSheyeshLoMatirin := false, intentional := false, forbiddenIsChametzOnPesach := false } : MixtureCase) = false ∧ mixturePermitted BitulShitta.chachamim ({ permittedParts := 60, forbiddenParts := 1, sameSpecies := false, isBeriah := false, davarSheyeshLoMatirin := false, intentional := false, forbiddenIsChametzOnPesach := false } : MixtureCase) = true := by decide +kernel
+
+/-- [Nedarim 58a:2] (kushya, kernel=Kashrut, app_votes=3/3, stmt_votes=1/3): השביעית אוסרת כל שהוא במינה -/
+theorem nedarim_58a_shviit_min_bemino : mixturePermitted BitulShitta.rYehudah ({ permittedParts := 1000, forbiddenParts := 1, sameSpecies := true, isBeriah := false, davarSheyeshLoMatirin := false, intentional := false, forbiddenIsChametzOnPesach := false } : MixtureCase) = false ∧ mixturePermitted BitulShitta.chachamim ({ permittedParts := 1000, forbiddenParts := 1, sameSpecies := true, isBeriah := false, davarSheyeshLoMatirin := false, intentional := false, forbiddenIsChametzOnPesach := false } : MixtureCase) = true := by decide +kernel
+
+end Daf_58a
+
+namespace Daf_58b
+open Talmud.Semantics.TempleAndPurity
+
+/-- [Nedarim 58b:1] (mishnah, kernel=TempleAndPurity, app_votes=2/3, stmt_votes=2/3): ומעשרן ודאי -/
+theorem nedarim_58b_chasiyot_tithed_definitely : obligatedInTerumahMaaser { inLandOfIsrael := true, grownFromGround := true, edibleHumanFood := true, ownedNotOwnerlessHefker := true, finishedProcessing := true, isShemittahProduce := false } = true := by decide +kernel
+
+/-- [Nedarim 58b:4] (terutz, kernel=TempleAndPurity, app_votes=2/3, stmt_votes=2/3): שניא שביעית -/
+theorem nedarim_58b_shemittah_distinct_from_maaser : ∀ p : ProduceCase, p.isShemittahProduce = true → obligatedInTerumahMaaser p = false := by intro p h; simp [obligatedInTerumahMaaser, h]
+
+end Daf_58b
+
+namespace Daf_62b
+open Talmud.Semantics.EthicsAndNoahide
+
+/-- [Nedarim 62b:4] (kushya, kernel=EthicsAndNoahide, app_votes=3/3, stmt_votes=2/3): לפני עור לא תתן מכשול -/
+theorem nedarim_62b_lifnei_iver_torah_and_rabbinic : evaluateLifneiIver true false = EnablingVerdict.prohibitedTorahLifneiIver ∧ evaluateLifneiIver true true = EnablingVerdict.prohibitedRabbinicMesayea := by decide +kernel
+
+/-- [Nedarim 62b:4] (terutz, kernel=EthicsAndNoahide, app_votes=3/3, stmt_votes=2/3): רוב עצים להסקה ניתנו -/
+theorem nedarim_62b_wood_for_heating_permitted : ∀ b : Bool, evaluateLifneiIver false b = EnablingVerdict.permitted := by decide +kernel
+
+/-- [Nedarim 62b:4] (terutz, kernel=EthicsAndNoahide, app_votes=3/3, stmt_votes=1/3): רוב עצים להסקה ניתנו -/
+theorem nedarim_62b_permitted_iff_not_forbidden : ∀ a b : Bool, evaluateLifneiIver a b = EnablingVerdict.permitted ↔ a = false := by decide +kernel
+
+end Daf_62b
 
 namespace Daf_64b
 open Talmud.Semantics.Status

@@ -1,11 +1,27 @@
 import Talmud.Semantics.Deontic
 import Talmud.Semantics.Status
+import Talmud.Semantics.Mitzvot
+import Talmud.Semantics.CivilLaw
 
 /-! Layer 2 consensus-verified halakhic theorems for Tractate Shevuot.
     Generated deterministically from 3-pass `claude_sonnet_5_5` formalization (>= 2/3 consensus).
-    Verified amudim: 7 | Verified theorems: 21 -/
+    Verified amudim: 11 | Verified theorems: 32 -/
 
 namespace Talmud.Semantics.Corpus.Shevuot
+
+namespace Daf_20b
+open Talmud.Semantics.Mitzvot
+
+/-- [Shevuot 20b:10] (memra, kernel=Mitzvot, app_votes=3/3, stmt_votes=1/3): נשים חייבות בקידוש היום דבר תורה -/
+theorem kiddush_women_obligated_by_inclusion : mitzvahObligates (⟨MitzvahPolarity.positive, MitzvahDomain.shabbatAndMoed, true, true, false, false, false, PenaltyGrade.none⟩ : MitzvahSpec) (⟨true, true, false, false, false⟩ : ObligationSubject) = true ∧ mitzvahObligates (⟨MitzvahPolarity.positive, MitzvahDomain.shabbatAndMoed, true, false, false, false, false, PenaltyGrade.none⟩ : MitzvahSpec) (⟨true, true, false, false, false⟩ : ObligationSubject) = false := by decide +kernel
+
+/-- [Shevuot 20b:11] (memra, kernel=Mitzvot, app_votes=3/3, stmt_votes=1/3): כשם שלוקה על שוא, כך לוקה נמי על שקר -/
+theorem shav_and_sheker_both_lashes : (⟨MitzvahPolarity.negative, MitzvahDomain.ethicsAndSpeech, false, false, false, false, false, PenaltyGrade.lashes⟩ : MitzvahSpec).penalty.rank = 1 ∧ (⟨MitzvahPolarity.negative, MitzvahDomain.ethicsAndSpeech, false, false, false, false, false, PenaltyGrade.lashes⟩ : MitzvahSpec).penalty = PenaltyGrade.lashes := by decide +kernel
+
+/-- [Shevuot 20b:13] (kushya, kernel=Mitzvot, app_votes=3/3, stmt_votes=1/3): האי לאו והאי לאו -/
+theorem both_lavin_bind_women_and_men : mitzvahObligates (⟨MitzvahPolarity.negative, MitzvahDomain.ethicsAndSpeech, true, false, false, false, false, PenaltyGrade.lashes⟩ : MitzvahSpec) (⟨true, true, false, false, false⟩ : ObligationSubject) = true ∧ mitzvahObligates (⟨MitzvahPolarity.negative, MitzvahDomain.ethicsAndSpeech, true, false, false, false, false, PenaltyGrade.lashes⟩ : MitzvahSpec) (⟨true, false, false, false, false⟩ : ObligationSubject) = true := by decide +kernel
+
+end Daf_20b
 
 namespace Daf_21b
 open Talmud.Semantics.Deontic
@@ -104,5 +120,44 @@ theorem amemar_hatarah_after_eating : violatesVow CancelMode.hatarah 2 1 = false
 theorem hatarah_violation_implies_hafarah_violation : ∀ c a : Nat, violatesVow CancelMode.hatarah c a = true → violatesVow CancelMode.hafarah c a = true := by intro c a h; simp [violatesVow] at h
 
 end Daf_28a
+
+namespace Daf_44a
+open Talmud.Semantics.CivilLaw
+
+/-- [Shevuot 44a:6] (machloket, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): שומר אבדה – רבה אמר: כשומר חנם -/
+theorem shomer_aveidah_as_chinam_liable_only_negligence : guardianLiable GuardianShitta.rYehudah GuardianType.shomerChinam LossEvent.peshiah false = true ∧ guardianLiable GuardianShitta.rYehudah GuardianType.shomerChinam LossEvent.geneivahVeaveidah false = false ∧ guardianLiable GuardianShitta.rYehudah GuardianType.shomerChinam LossEvent.ones false = false ∧ guardianLiable GuardianShitta.rMeir GuardianType.shomerChinam LossEvent.peshiah false = true ∧ guardianLiable GuardianShitta.rMeir GuardianType.shomerChinam LossEvent.geneivahVeaveidah false = false := by decide +kernel
+
+/-- [Shevuot 44a:6] (memra, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): שומר אבדה – רבה אמר: כשומר חנם -/
+theorem shomer_chinam_differs_from_sachar_on_theft : guardianLiable GuardianShitta.rYehudah GuardianType.shomerSachar LossEvent.geneivahVeaveidah false = true ∧ guardianLiable GuardianShitta.rYehudah GuardianType.shomerChinam LossEvent.geneivahVeaveidah false = false ∧ guardianLiable GuardianShitta.rMeir GuardianType.shomerSachar LossEvent.geneivahVeaveidah false = true ∧ guardianLiable GuardianShitta.rMeir GuardianType.shomerChinam LossEvent.geneivahVeaveidah false = false := by decide +kernel
+
+end Daf_44a
+
+namespace Daf_44b
+open Talmud.Semantics.CivilLaw
+
+/-- [Shevuot 44b:1] (memra, kernel=CivilLaw, app_votes=2/3, stmt_votes=2/3): כשומר שכר דמי -/
+theorem rav_yosef_shomer_sachar_liability : guardianLiable GuardianShitta.rYehudah GuardianType.shomerSachar LossEvent.geneivahVeaveidah false = true ∧ guardianLiable GuardianShitta.rYehudah GuardianType.shomerSachar LossEvent.ones false = false := by decide +kernel
+
+/-- [Shevuot 44b:1] (memra, kernel=CivilLaw, app_votes=2/3, stmt_votes=1/3): כשומר שכר דמי -/
+theorem shomer_sachar_vs_chinam_theft : guardianLiable GuardianShitta.rMeir GuardianType.shomerChinam LossEvent.geneivahVeaveidah false = false ∧ guardianLiable GuardianShitta.rMeir GuardianType.shomerSachar LossEvent.geneivahVeaveidah false = true := by decide +kernel
+
+/-- [Shevuot 44b:2] (terutz, kernel=CivilLaw, app_votes=2/3, stmt_votes=1/3): דכולי עלמא אית להו דרב יוסף -/
+theorem shomer_sachar_theft_liability_all_shittot : ∀ s : GuardianShitta, guardianLiable s GuardianType.shomerSachar LossEvent.geneivahVeaveidah false = true := by intro s; cases s <;> decide
+
+end Daf_44b
+
+namespace Daf_49b
+open Talmud.Semantics.CivilLaw
+
+/-- [Shevuot 49b:7] (machloket, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): רבי מאיר אומר: כשומר חנם, רבי יהודה אומר: כנושא שכר -/
+theorem meir_yehudah_renter_theft : guardianLiable GuardianShitta.rMeir GuardianType.socher LossEvent.geneivahVeaveidah false = false ∧ guardianLiable GuardianShitta.rYehudah GuardianType.socher LossEvent.geneivahVeaveidah false = true := by decide +kernel
+
+/-- [Shevuot 49b:6] (kushya, kernel=CivilLaw, app_votes=3/3, stmt_votes=2/3): מאן תנא דאמר שוכר כנושא שכר דמי -/
+theorem meir_renter_not_like_paid : guardianLiable GuardianShitta.rMeir GuardianType.socher LossEvent.geneivahVeaveidah false ≠ guardianLiable GuardianShitta.rMeir GuardianType.shomerSachar LossEvent.geneivahVeaveidah false := by decide +kernel
+
+/-- [Shevuot 49b:8] (terutz, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): ארבעה שומרין, ודיניהן שלשה -/
+theorem four_guardians_three_laws_yehudah : ∀ ev : LossEvent, guardianLiable GuardianShitta.rYehudah GuardianType.socher ev false = guardianLiable GuardianShitta.rYehudah GuardianType.shomerSachar ev false := by intro ev; cases ev <;> decide
+
+end Daf_49b
 
 end Talmud.Semantics.Corpus.Shevuot

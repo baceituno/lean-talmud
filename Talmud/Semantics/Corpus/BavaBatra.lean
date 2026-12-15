@@ -2,12 +2,29 @@ import Talmud.Semantics.Liability
 import Talmud.Semantics.Authority
 import Talmud.Semantics.Status
 import Talmud.Semantics.MetaRules
+import Talmud.Semantics.BerachotAndTefillah
+import Talmud.Semantics.CivilLaw
+import Talmud.Semantics.TempleAndPurity
 
 /-! Layer 2 consensus-verified halakhic theorems for Tractate Bava Batra.
     Generated deterministically from 3-pass `claude_sonnet_5_5` formalization (>= 2/3 consensus).
-    Verified amudim: 11 | Verified theorems: 32 -/
+    Verified amudim: 22 | Verified theorems: 62 -/
 
 namespace Talmud.Semantics.Corpus.BavaBatra
+
+namespace Daf_9b
+open Talmud.Semantics.TempleAndPurity
+
+/-- [Bava Batra 9b:2] (kushya, kernel=TempleAndPurity, app_votes=2/3, stmt_votes=1/3): מנין למצורע בימי ספורו, שמטמא אדם -/
+theorem metzora_av_transmits_to_person : transmitTumah TumahLevel.av PurityTarget.personOrVessel = TumahLevel.rishon ∧ transmitTumah TumahLevel.av PurityTarget.terumahFood = TumahLevel.rishon := by decide +kernel
+
+/-- [Bava Batra 9b:3] (kushya, kernel=TempleAndPurity, app_votes=2/3, stmt_votes=1/3): דהא הסיט נבילה – דמטמא בגדים, ואינו מטמא אדם -/
+theorem person_not_defiled_by_rishon_but_food_is : transmitTumah TumahLevel.rishon PurityTarget.personOrVessel = TumahLevel.tahor ∧ transmitTumah TumahLevel.rishon PurityTarget.chullinFood = TumahLevel.sheni := by decide +kernel
+
+/-- [Bava Batra 9b:4] (terutz, kernel=TempleAndPurity, app_votes=2/3, stmt_votes=1/3): אלא שרץ דמטמא אדם – מנלן -/
+theorem av_defiles_person_to_rishon_not_further : transmitTumah TumahLevel.av PurityTarget.personOrVessel = TumahLevel.rishon ∧ transmitTumah (transmitTumah TumahLevel.av PurityTarget.personOrVessel) PurityTarget.personOrVessel = TumahLevel.tahor := by decide +kernel
+
+end Daf_9b
 
 namespace Daf_23b
 open Talmud.Semantics.MetaRules
@@ -65,6 +82,20 @@ theorem bb27b_ein_bereirah_implies_yesh_bereirah : ∀ l : LawLevel, bereirahVal
 
 end Daf_27b
 
+namespace Daf_42b
+open Talmud.Semantics.CivilLaw
+
+/-- [Bava Batra 42b:1] (memra, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): ונעשים שומרי שכר זה לזה -/
+theorem partners_shomer_sachar_liable_theft : guardianLiable GuardianShitta.rYehudah GuardianType.shomerSachar LossEvent.geneivahVeaveidah false = true ∧ guardianLiable GuardianShitta.rYehudah GuardianType.shomerSachar LossEvent.peshiah false = true := by decide +kernel
+
+/-- [Bava Batra 42b:1] (memra, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): ונעשים שומרי שכר זה לזה -/
+theorem partners_shomer_sachar_exempt_ones : guardianLiable GuardianShitta.rYehudah GuardianType.shomerSachar LossEvent.ones false = false ∧ guardianLiable GuardianShitta.rMeir GuardianType.shomerSachar LossEvent.ones false = false := by decide +kernel
+
+/-- [Bava Batra 42b:1] (memra, kernel=CivilLaw, app_votes=3/3, stmt_votes=2/3): ונעשים שומרי שכר זה לזה -/
+theorem shomer_sachar_stricter_than_chinam_on_theft : guardianLiable GuardianShitta.rYehudah GuardianType.shomerSachar LossEvent.geneivahVeaveidah false = true ∧ guardianLiable GuardianShitta.rYehudah GuardianType.shomerChinam LossEvent.geneivahVeaveidah false = false := by decide +kernel
+
+end Daf_42b
+
 namespace Daf_60b
 open Talmud.Semantics.Authority
 
@@ -78,6 +109,56 @@ theorem bearable_spread_gezeirah_reading_dispute : actionLawful .rambam ⟨9, 9�
 theorem enacted_gezeirah_equal_court_no_repeal_but_bypass : actionLawful .rambam ⟨5, 5⟩ ({ source := .rabbinicGezeirah, enactingCourt := ⟨5, 5⟩, spreadToMajority := true, publicCanEndure := true, reasonStillHolds := true, monetaryOnly := false } : HalakhicNorm) .permanentRepeal = false ∧ hasLawfulBypass .rambam ⟨5, 5⟩ ({ source := .rabbinicGezeirah, enactingCourt := ⟨5, 5⟩, spreadToMajority := true, publicCanEndure := true, reasonStillHolds := true, monetaryOnly := false } : HalakhicNorm) = true := by decide +kernel
 
 end Daf_60b
+
+namespace Daf_78a
+open Talmud.Semantics.CivilLaw
+
+/-- [Bava Batra 78a:1] (kushya, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): וכי תימא ביטול מקח לרבנן לית להו -/
+theorem bitul_mekach_above_sixth : evaluateOnaah 600 800 = OnaahVerdict.voidableSale ∧ evaluateOnaah 600 400 = OnaahVerdict.voidableSale := by decide +kernel
+
+/-- [Bava Batra 78a:2] (terutz, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): כי אמור רבנן אונאה וביטול מקח -/
+theorem exact_sixth_is_refund_not_void : evaluateOnaah 600 700 = OnaahVerdict.validRefundDifference ∧ evaluateOnaah 600 700 ≠ OnaahVerdict.voidableSale := by decide +kernel
+
+/-- [Bava Batra 78a:2] (terutz, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): בכדי שאין הדעת טועה -/
+theorem below_sixth_no_refund : evaluateOnaah 600 650 = OnaahVerdict.validNoRefund ∧ evaluateOnaah 600 550 = OnaahVerdict.validNoRefund := by decide +kernel
+
+end Daf_78a
+
+namespace Daf_83b
+open Talmud.Semantics.CivilLaw
+
+/-- [Bava Batra 83b:8] (memra, kernel=CivilLaw, app_votes=3/3, stmt_votes=2/3): מכר לו שוה חמש -/
+theorem bb83b_five_for_six_voidable : evaluateOnaah 5 6 = OnaahVerdict.voidableSale := by decide +kernel
+
+/-- [Bava Batra 83b:8] (memra, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): אמר רב חסדא: מכר לו שוה חמש -/
+theorem bb83b_worth_five_only_exact_price_avoids_fraud : ∀ p : Nat, p < 20 → (evaluateOnaah 5 p = OnaahVerdict.voidableSale ↔ p ≠ 5) := by decide +kernel
+
+end Daf_83b
+
+namespace Daf_84a
+open Talmud.Semantics.CivilLaw
+
+/-- [Bava Batra 84a:2] (memra, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): מוכר יכול לחזור בו, ולא לוקח -/
+theorem bb84a_seller_cheated_one_sixth : evaluateOnaah 6 5 = OnaahVerdict.validRefundDifference ∧ evaluateOnaah 3 5 = OnaahVerdict.voidableSale := by decide +kernel
+
+/-- [Bava Batra 84a:1] (beraita, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): לוקח יכול לחזור בו, ולא מוכר -/
+theorem bb84a_onaah_symmetric_sixth : evaluateOnaah 6 7 = evaluateOnaah 6 5 ∧ evaluateOnaah 6 7 = OnaahVerdict.validRefundDifference := by decide +kernel
+
+end Daf_84a
+
+namespace Daf_90a
+open Talmud.Semantics.CivilLaw
+
+/-- [Bava Batra 90a:5] (memra, kernel=CivilLaw, app_votes=3/3, stmt_votes=2/3): אין מוסיפין על המדות יותר משתות -/
+theorem bb90a_sixth_boundary_measures : evaluateOnaah 6 7 = OnaahVerdict.validRefundDifference ∧ evaluateOnaah 6 8 = OnaahVerdict.voidableSale := by decide +kernel
+
+/-- [Bava Batra 90a:6] (kushya, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): דלא ליהוי ביטול מקח -/
+theorem bb90a_below_sixth_not_bitul_mekach : evaluateOnaah 12 13 = OnaahVerdict.validNoRefund ∧ evaluateOnaah 12 13 ≠ OnaahVerdict.voidableSale := by decide +kernel
+
+/-- [Bava Batra 90a:5] (memra, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): והמשתכר אל ישתכר יותר משתות -/
+theorem bb90a_profit_sixth_limit : evaluateOnaah 600 700 = OnaahVerdict.validRefundDifference ∧ evaluateOnaah 600 701 = OnaahVerdict.voidableSale := by decide +kernel
+
+end Daf_90a
 
 namespace Daf_92b
 open Talmud.Semantics.MetaRules
@@ -107,6 +188,62 @@ theorem rov_differs_from_karov_priority : permittedByEvidence EvidenceRule.stand
 
 end Daf_93a
 
+namespace Daf_95a
+open Talmud.Semantics.CivilLaw
+
+/-- [Bava Batra 95a:3] (beraita, kernel=CivilLaw, app_votes=3/3, stmt_votes=2/3): שתות – קנה, ומחזיר אונאה -/
+theorem onaah_exact_sixth_refund : evaluateOnaah 60 70 = OnaahVerdict.validRefundDifference ∧ evaluateOnaah 60 50 = OnaahVerdict.validRefundDifference := by decide +kernel
+
+/-- [Bava Batra 95a:3] (beraita, kernel=CivilLaw, app_votes=3/3, stmt_votes=2/3): יותר משתות – בטל מקח -/
+theorem onaah_more_than_sixth_voidable : evaluateOnaah 60 71 = OnaahVerdict.voidableSale ∧ evaluateOnaah 60 49 = OnaahVerdict.voidableSale := by decide +kernel
+
+/-- [Bava Batra 95a:5] (terutz, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): פחות משתות לא ידיעה במנה, ומחיל איניש -/
+theorem onaah_less_than_sixth_waived : evaluateOnaah 60 69 = OnaahVerdict.validNoRefund ∧ evaluateOnaah 60 51 = OnaahVerdict.validNoRefund := by decide +kernel
+
+end Daf_95a
+
+namespace Daf_96b
+open Talmud.Semantics.BerachotAndTefillah
+
+/-- [Bava Batra 96b:3] (beraita, kernel=BerachotAndTefillah, app_votes=3/3, stmt_votes=2/3): אחד שכר תמרים, ואחד שכר שעורים, ואחד שמרי יין -/
+theorem beer_and_lees_shehakol : firstBlessingOf FoodBlessingCategory.meatFishDairyOther = FirstBeracha.shehakol := by decide +kernel
+
+/-- [Bava Batra 96b:3] (machloket, kernel=BerachotAndTefillah, app_votes=3/3, stmt_votes=2/3): שמרים שיש בהם טעם יין, מברך עליהן -/
+theorem acherim_lees_with_wine_taste_hagefen : firstBlessingOf FoodBlessingCategory.grapeWine = FirstBeracha.hagefen := by decide +kernel
+
+/-- [Bava Batra 96b:3] (memra, kernel=BerachotAndTefillah, app_votes=3/3, stmt_votes=1/3): רבה ורב יוסף דאמרי תרוייהו: אין הלכה כאחרים -/
+theorem halakha_not_like_acherim_lees : firstBlessingOf FoodBlessingCategory.meatFishDairyOther ≠ firstBlessingOf FoodBlessingCategory.grapeWine ∧ precedesInPriority FirstBeracha.hagefen FirstBeracha.shehakol = true := by decide +kernel
+
+end Daf_96b
+
+namespace Daf_106a
+open Talmud.Semantics.CivilLaw
+
+/-- [Bava Batra 106a:1] (mishnah, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): פחות משתות – הגיעו -/
+theorem less_than_sixth_no_refund : evaluateOnaah 600 550 = OnaahVerdict.validNoRefund := by decide +kernel
+
+/-- [Bava Batra 106a:2] (machloket, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): שתות – כפחות משתות -/
+theorem exact_sixth_is_neither_less_nor_more : evaluateOnaah 600 700 ≠ OnaahVerdict.validNoRefund ∧ evaluateOnaah 600 700 ≠ OnaahVerdict.voidableSale ∧ evaluateOnaah 600 700 = OnaahVerdict.validRefundDifference := by decide +kernel
+
+/-- [Bava Batra 106a:5] (terutz, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): דאילו התם, בטל מקח -/
+theorem more_than_sixth_voidable : evaluateOnaah 600 701 = OnaahVerdict.voidableSale := by decide +kernel
+
+end Daf_106a
+
+namespace Daf_106b
+open Talmud.Semantics.CivilLaw
+
+/-- [Bava Batra 106b:2] (mishnah, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): פחות משתות -/
+theorem bb106b_less_than_sixth_no_refund : evaluateOnaah 60 65 = OnaahVerdict.validNoRefund := by decide +kernel
+
+/-- [Bava Batra 106b:2] (mishnah, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): עד שתות -/
+theorem bb106b_exactly_sixth_refund : evaluateOnaah 60 70 = OnaahVerdict.validRefundDifference := by decide +kernel
+
+/-- [Bava Batra 106b:2] (mishnah, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): פחות משתות -/
+theorem bb106b_strictly_within_sixth_all_prices : ∀ p : Nat, p < 70 → 50 < p → evaluateOnaah 60 p = OnaahVerdict.validNoRefund := by decide +kernel
+
+end Daf_106b
+
 namespace Daf_111a
 open Talmud.Semantics.MetaRules
 
@@ -120,6 +257,17 @@ theorem dayo_blocks_uncapped_kal_vachomer : kerenInVictimDomain DayoShitta.chach
 theorem dayo_dispute_only_when_vacuous : kerenInVictimDomain DayoShitta.rTarfon PenaltyTier.half PenaltyTier.full ≠ kerenInVictimDomain DayoShitta.chachamim PenaltyTier.half PenaltyTier.full ∧ (∀ b u : PenaltyTier, b ≠ PenaltyTier.half → kerenInVictimDomain DayoShitta.rTarfon b u = kerenInVictimDomain DayoShitta.chachamim b u) := by refine ⟨by decide +kernel, ?_⟩; intro b u h; cases b <;> first | exact absurd rfl h | rfl
 
 end Daf_111a
+
+namespace Daf_113b
+open Talmud.Semantics.CivilLaw
+
+/-- [Bava Batra 113b:5] (memra, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): שלשה שנכנסו לבקר את החולה, רצו – כותבין, רצו – עושין דין -/
+theorem three_visitors_suffice_for_monetary_court : requiredJudges JudicialCase.monetaryStandard ≤ 3 ∧ requiredJudges JudicialCase.monetaryStandard = 3 := by decide +kernel
+
+/-- [Bava Batra 113b:5] (memra, kernel=CivilLaw, app_votes=3/3, stmt_votes=1/3): שנים – כותבין ואין עושין דין -/
+theorem two_visitors_insufficient_for_monetary_court : ¬ (2 ≥ requiredJudges JudicialCase.monetaryStandard) := by decide +kernel
+
+end Daf_113b
 
 namespace Daf_120b
 open Talmud.Semantics.Status

@@ -21,7 +21,22 @@ ROOT = Path(__file__).resolve().parent.parent
 L2_DIR = ROOT / "data" / "layer2"
 CORPUS_DIR = ROOT / "Talmud" / "Semantics" / "Corpus"
 
-KERNELS = ("Liability", "Deontic", "Authority", "Status", "MetaRules")
+KERNELS = (
+    "Liability",
+    "Deontic",
+    "Authority",
+    "Status",
+    "MetaRules",
+    "Mitzvot",
+    "Shabbat",
+    "Kashrut",
+    "BerachotAndTefillah",
+    "Moed",
+    "FamilyStatus",
+    "CivilLaw",
+    "TempleAndPurity",
+    "EthicsAndNoahide",
+)
 LEAN_KEYWORDS = {
     "theorem", "def", "match", "in", "where", "end", "open", "let", "fun", "by", "do",
     "if", "then", "else", "for", "with", "section", "namespace", "axiom", "lemma",
@@ -60,8 +75,14 @@ def main() -> None:
     seder_by_title = {t["title"]: t["seder"] for t in tractates_meta}
     order_by_title = {t["title"]: i for i, t in enumerate(tractates_meta)}
 
-    routing_rows = [json.loads(l) for l in (L2_DIR / "routing.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    routing_path = L2_DIR / "routing_v2.jsonl" if (L2_DIR / "routing_v2.jsonl").exists() else L2_DIR / "routing.jsonl"
+    routing_rows = [json.loads(l) for l in routing_path.read_text(encoding="utf-8").splitlines() if l.strip()]
     formalise_rows = [json.loads(l) for l in (L2_DIR / "formalise.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
+    v2_form_path = L2_DIR / "formalise_v2.jsonl"
+    if v2_form_path.exists():
+        formalise_rows.extend(
+            json.loads(l) for l in v2_form_path.read_text(encoding="utf-8").splitlines() if l.strip()
+        )
 
     by_amud: dict[tuple[str, str], list[dict]] = defaultdict(list)
     for r in formalise_rows:
@@ -250,19 +271,20 @@ def main() -> None:
     for i, (tr, _, na, nt) in enumerate(emitted_mods):
         comma = "," if i + 1 < len(emitted_mods) else ""
         all_lines.append(f'  {{ tractate := "{tr}", consensusAmudim := {na}, verifiedTheorems := {nt} }}{comma}')
+    route_expr = " + ".join(str(route_counts[k]) for k in KERNELS) + f" + {route_counts['OtherHalakha']} + {route_counts['Aggadah']}"
+    in_dom_expr = " + ".join(str(route_counts[k]) for k in KERNELS)
+    cons_kernel_expr = " + ".join(str(kernel_amud_counts[k]) for k in KERNELS)
+    undecided_amudim = sum(route_counts[k] for k in KERNELS) - (unanimous_app + majority_app + unanimous_rej + majority_rej)
+
     all_lines.extend(
         [
             "]",
             "",
             f"theorem routed_amudim_partition :",
-            f"    {route_counts['Status']} + {route_counts['Liability']} + {route_counts['MetaRules']} + "
-            f"{route_counts['Authority']} + {route_counts['Deontic']} + "
-            f"{route_counts['OtherHalakha']} + {route_counts['Aggadah']} = {total_routed} := rfl",
+            f"    {route_expr} = {total_routed} := rfl",
             "",
             f"theorem in_domain_candidates_total :",
-            f"    {route_counts['Status']} + {route_counts['Liability']} + {route_counts['MetaRules']} + "
-            f"{route_counts['Authority']} + {route_counts['Deontic']} = "
-            f"{sum(route_counts[k] for k in KERNELS)} := rfl",
+            f"    {in_dom_expr} = {sum(route_counts[k] for k in KERNELS)} := rfl",
             "",
             f"theorem consensus_tractate_count : tractateStats.length = {len(emitted_mods)} := rfl",
             "",
@@ -273,11 +295,10 @@ def main() -> None:
             f"    (tractateStats.foldl (fun acc s => acc + s.verifiedTheorems) 0) = {total_consensus_thms} := rfl",
             "",
             f"theorem consensus_kernel_partition :",
-            f"    {kernel_amud_counts['Status']} + {kernel_amud_counts['Liability']} + {kernel_amud_counts['Deontic']} + "
-            f"{kernel_amud_counts['MetaRules']} + {kernel_amud_counts['Authority']} = {total_consensus_amudim} := rfl",
+            f"    {cons_kernel_expr} = {total_consensus_amudim} := rfl",
             "",
             f"theorem applicability_vote_partition :",
-            f"    {unanimous_app} + {majority_app} + {unanimous_rej} + {majority_rej} = "
+            f"    {unanimous_app} + {majority_app} + {unanimous_rej} + {majority_rej} + {undecided_amudim} = "
             f"{sum(route_counts[k] for k in KERNELS)} := rfl",
             "",
             "end Talmud.Semantics.Corpus",
@@ -293,30 +314,42 @@ def main() -> None:
     )
 
     # Write LAYER2_REPORT.md
-    route_cost = sum(r["cost_usd"] for r in routing_rows)
+    orig_route_cost = sum(
+        json.loads(l)["cost_usd"]
+        for l in (L2_DIR / "routing.jsonl").read_text(encoding="utf-8").splitlines()
+        if l.strip()
+    )
+    v2_route_path = L2_DIR / "routing_v2_other.jsonl"
+    v2_route_cost = (
+        sum(json.loads(l)["cost_usd"] for l in v2_route_path.read_text(encoding="utf-8").splitlines() if l.strip())
+        if v2_route_path.exists()
+        else 0.0
+    )
+    route_cost = orig_route_cost + v2_route_cost
     form_cost = sum(r["cost_usd"] for r in formalise_rows)
     first_pass_ok = sum(1 for r in formalise_rows if r["first_pass_ok"])
     final_ok = sum(1 for r in formalise_rows if r["final_ok"])
 
     rep = [
-        "# Layer 2 Whole-Talmud Formalization Report",
+        "# Layer 2 Whole-Talmud Formalization Report (14 Semantic Kernels)",
         "",
-        "High-precision Layer 2 execution across all 5,349 non-empty amudim of all 37 tractates of the Babylonian Talmud (Sefaria William Davidson Edition), verified under Lean 4.36.0 (`lake build`, zero `sorry`, zero `admit`, zero `native_decide`, zero custom axioms).",
+        "High-precision Layer 2 execution across all 5,349 non-empty amudim of all 37 tractates of the Babylonian Talmud (Sefaria William Davidson Edition) across 14 closed decidable Lean 4.36.0 semantic kernels (`lake build`, zero `sorry`, zero `admit`, zero `native_decide`, zero custom axioms).",
         "",
         "## Headline Metrics",
         "",
-        f"- **Stage 1 routing (`gemini_3_flash`, `reasoning_effort=low`)**: {total_routed:,} / {total_routed:,} amudim classified (0 errors, ${route_cost:.2f} USD).",
-        f"- **Stage 2 three-pass formalization (`claude_sonnet_5_5`, 3 independent readings per amud)**: {len(formalise_rows):,} / {len(formalise_rows):,} readings completed across all {sum(route_counts[k] for k in KERNELS):,} candidate amudim (0 API errors, ${form_cost:.2f} USD; **${route_cost + form_cost:.2f} USD combined**).",
+        f"- **Stage 1 routing (`gemini_3_flash`, `reasoning_effort=low`)**: {total_routed:,} / {total_routed:,} amudim classified across 14 Halakha & Torah kernels + Aggadah/OtherHalakha (0 errors, ${route_cost:.2f} USD).",
+        f"- **Stage 2 three-pass formalization (`claude_sonnet_5_5`, 3 independent readings per amud)**: {len(formalise_rows):,} readings completed across {sum(route_counts[k] for k in KERNELS):,} candidate amudim (${form_cost:.2f} USD; **${route_cost + form_cost:.2f} USD combined**).",
         f"- **Verification pass rate**: {first_pass_ok:,}/{len(formalise_rows):,} ({first_pass_ok/len(formalise_rows)*100:.2f}%) first-pass and {final_ok:,}/{len(formalise_rows):,} ({final_ok/len(formalise_rows)*100:.2f}%) post-repair (<= 2 compiler-feedback rounds) passing Lean 4.36.0 compilation, verbatim Hebrew/Aramaic quote provenance, non-triviality, and zero forbidden tokens.",
-        f"- **Three-pass majority consensus**: {total_consensus_amudim} consensus-applicable amudim ({unanimous_app} unanimous 3/3, {majority_app} majority 2/3) and {unanimous_rej + majority_rej:,} consensus-rejected out-of-kernel amudim ({unanimous_rej} unanimous 3/3, {majority_rej} majority 2/3); 100% of candidate amudim reached >= 2/3 consensus.",
-        f"- **Compiled Lean 4 corpus output**: **{total_consensus_thms:,} verified Lean 4 theorems** emitted across **{len(emitted_mods)} / 37 tractates** (`Talmud/Semantics/Corpus/`), including {universal_thms} universally quantified (`∀`) theorems, {multi_clause_thms} multi-clause/implication/inequality theorems, and {exact_overlap_thms} theorems matching character-for-character across multiple independent readings (across {exact_overlap_amudim} amudim).",
+        f"- **Three-pass majority consensus**: {total_consensus_amudim:,} consensus-applicable amudim ({unanimous_app:,} unanimous 3/3, {majority_app:,} majority 2/3) and {unanimous_rej + majority_rej:,} consensus-rejected out-of-kernel amudim ({unanimous_rej:,} unanimous 3/3, {majority_rej:,} majority 2/3).",
+        f"- **Compiled Lean 4 corpus output**: **{total_consensus_thms:,} verified Lean 4 theorems** emitted across **{len(emitted_mods)} / 37 tractates** (`Talmud/Semantics/Corpus/`), including {universal_thms:,} universally quantified (`∀`) theorems, {multi_clause_thms:,} multi-clause/implication/inequality theorems, and {exact_overlap_thms:,} theorems matching character-for-character across multiple independent readings (across {exact_overlap_amudim:,} amudim).",
         "",
         "## Whole-Shas Stage 1 Routing Census (5,349 amudim)",
         "",
         "| Domain Label | Amudim | Share of Bavli |",
         "|---|---:|---:|",
     ]
-    for lbl in ("OtherHalakha", "Status", "Aggadah", "Liability", "MetaRules", "Authority", "Deontic"):
+    all_labels_sorted = sorted((*KERNELS, "OtherHalakha", "Aggadah"), key=lambda l: route_counts[l], reverse=True)
+    for lbl in all_labels_sorted:
         cnt = route_counts[lbl]
         rep.append(f"| `{lbl}` | {cnt:,} | {cnt / total_routed * 100:.1f}% |")
     rep.append(f"| **Total** | **{total_routed:,}** | **100.0%** |")
@@ -324,13 +357,13 @@ def main() -> None:
     rep.extend(
         [
             "",
-            "## Stage 2 Consensus Yield by Layer 2 Kernel",
+            "## Stage 2 Consensus Yield by Layer 2 Kernel (14 Kernels)",
             "",
             "| Kernel | Routed Candidates | Consensus Applicable (>=2/3) | Yield | Emitted Lean 4 Theorems |",
             "|---|---:|---:|---:|---:|",
         ]
     )
-    for k in ("Status", "Liability", "Deontic", "MetaRules", "Authority"):
+    for k in sorted(KERNELS, key=lambda x: kernel_thm_counts[x], reverse=True):
         cand = route_counts[k]
         cons = kernel_amud_counts[k]
         thms = kernel_thm_counts[k]

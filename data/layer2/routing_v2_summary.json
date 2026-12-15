@@ -1,0 +1,26 @@
+{
+  "total_amudim": 5349,
+  "rerouted_other_halakha": 3591,
+  "missing_reroutes": 0,
+  "v2_routing_cost_usd": 4.2997,
+  "merged_label_counts": {
+    "BerachotAndTefillah": 212,
+    "Aggadah": 341,
+    "Authority": 224,
+    "Deontic": 206,
+    "OtherHalakha": 56,
+    "MetaRules": 263,
+    "Shabbat": 426,
+    "FamilyStatus": 439,
+    "TempleAndPurity": 1143,
+    "Moed": 337,
+    "Status": 444,
+    "Mitzvot": 82,
+    "CivilLaw": 620,
+    "Kashrut": 217,
+    "EthicsAndNoahide": 56,
+    "Liability": 283
+  },
+  "new_9_kernels_total": 3532,
+  "all_14_kernels_total": 4952
+}

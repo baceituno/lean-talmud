@@ -3,10 +3,12 @@ import Talmud.Semantics.Deontic
 import Talmud.Semantics.Authority
 import Talmud.Semantics.Status
 import Talmud.Semantics.MetaRules
+import Talmud.Semantics.Shabbat
+import Talmud.Semantics.FamilyStatus
 
 /-! Layer 2 consensus-verified halakhic theorems for Tractate Ketubot.
     Generated deterministically from 3-pass `claude_sonnet_5_5` formalization (>= 2/3 consensus).
-    Verified amudim: 32 | Verified theorems: 88 -/
+    Verified amudim: 40 | Verified theorems: 111 -/
 
 namespace Talmud.Semantics.Corpus.Ketubot
 
@@ -23,6 +25,51 @@ theorem ketubot_3b_uproot_requires_strictly_greater_court : actionLawful RepealR
 theorem ketubot_3b_duress_suspension_lawful_even_strict : actionLawful RepealReading.strictEntrenchment ⟨10, 10⟩ { source := NormSource.rabbinicTakkanah, enactingCourt := ⟨5, 5⟩, spreadToMajority := true, publicCanEndure := true, reasonStillHolds := true, monetaryOnly := false } CourtAction.emergencySuspension = true ∧ hasLawfulBypass RepealReading.strictEntrenchment ⟨10, 10⟩ { source := NormSource.rabbinicTakkanah, enactingCourt := ⟨5, 5⟩, spreadToMajority := true, publicCanEndure := true, reasonStillHolds := true, monetaryOnly := false } = true := by decide +kernel
 
 end Daf_3b
+
+namespace Daf_5b
+open Talmud.Semantics.Shabbat
+
+/-- [Ketubot 5b:5] (machloket, kernel=Shabbat, app_votes=3/3, stmt_votes=1/3): הלכה כרבי שמעון דאמר דבר שאין מתכוין מותר -/
+theorem ketubot_5b_davar_sheino_mitkaven_dispute : evaluateMelacha ShabbatShitta.rYehudah MelachaIntent.davarSheinoMitkaven false = ShabbatVerdict.rabbinicProhibition ∧ evaluateMelacha ShabbatShitta.rShimon MelachaIntent.davarSheinoMitkaven false = ShabbatVerdict.permitted := by decide +kernel
+
+/-- [Ketubot 5b:6] (kushya, kernel=Shabbat, app_votes=3/3, stmt_votes=2/3): מקלקל הוא אצל הפתח -/
+theorem ketubot_5b_mekalkel_rabbinic_both_shittot : evaluateMelacha ShabbatShitta.rYehudah MelachaIntent.mekalkel false = ShabbatVerdict.rabbinicProhibition ∧ evaluateMelacha ShabbatShitta.rShimon MelachaIntent.mekalkel false = ShabbatVerdict.rabbinicProhibition := by decide +kernel
+
+/-- [Ketubot 5b:10] (memra, kernel=Shabbat, app_votes=3/3, stmt_votes=2/3): במקלקל הלכה כרבי יהודה -/
+theorem ketubot_5b_mekalkel_not_standard : evaluateMelacha ShabbatShitta.rYehudah MelachaIntent.mekalkel false ≠ evaluateMelacha ShabbatShitta.rYehudah MelachaIntent.standardIntended false := by decide +kernel
+
+end Daf_5b
+
+namespace Daf_6a
+open Talmud.Semantics.Shabbat
+
+/-- [Ketubot 6a:4] (memra, kernel=Shabbat, app_votes=3/3, stmt_votes=1/3): מודה רבי שמעון -/
+theorem shimon_concedes_pesik_reisha : evaluateMelacha ShabbatShitta.rYehudah MelachaIntent.pesikReisha false = ShabbatVerdict.torahLiable ∧ evaluateMelacha ShabbatShitta.rShimon MelachaIntent.pesikReisha false = ShabbatVerdict.torahLiable := by decide +kernel
+
+/-- [Ketubot 6a:6] (terutz, kernel=Shabbat, app_votes=3/3, stmt_votes=3/3): מקלקל בחבורה הוא -/
+theorem mekalkel_rabbinic_only : evaluateMelacha ShabbatShitta.rYehudah MelachaIntent.mekalkel false = ShabbatVerdict.rabbinicProhibition ∧ evaluateMelacha ShabbatShitta.rShimon MelachaIntent.mekalkel false = ShabbatVerdict.rabbinicProhibition := by decide +kernel
+
+/-- [Ketubot 6a:5] (machloket, kernel=Shabbat, app_votes=3/3, stmt_votes=2/3): הלכה כרבי יהודה -/
+theorem yehudah_shimon_differ_davar_sheino_mitkaven : evaluateMelacha ShabbatShitta.rYehudah MelachaIntent.davarSheinoMitkaven false ≠ evaluateMelacha ShabbatShitta.rShimon MelachaIntent.davarSheinoMitkaven false := by decide +kernel
+
+end Daf_6a
+
+namespace Daf_6b
+open Talmud.Semantics.Shabbat
+
+/-- [Ketubot 6b:9] (memra, kernel=Shabbat, app_votes=3/3, stmt_votes=2/3): דבר שאין מתכוין מותר -/
+theorem rshimon_davar_sheino_mitkaven_permitted : evaluateMelacha ShabbatShitta.rShimon MelachaIntent.davarSheinoMitkaven false = ShabbatVerdict.permitted := by decide +kernel
+
+/-- [Ketubot 6b:10] (kushya, kernel=Shabbat, app_votes=3/3, stmt_votes=2/3): מודה רבי שמעון -/
+theorem rshimon_pesik_reisha_liable : evaluateMelacha ShabbatShitta.rShimon MelachaIntent.pesikReisha false = ShabbatVerdict.torahLiable := by decide +kernel
+
+/-- [Ketubot 6b:8] (machloket, kernel=Shabbat, app_votes=3/3, stmt_votes=1/3): וחכמים מתירין -/
+theorem yehudah_shimon_davar_sheino_mitkaven_dispute : evaluateMelacha ShabbatShitta.rYehudah MelachaIntent.davarSheinoMitkaven false = ShabbatVerdict.rabbinicProhibition ∧ evaluateMelacha ShabbatShitta.rShimon MelachaIntent.davarSheinoMitkaven false = ShabbatVerdict.permitted ∧ evaluateMelacha ShabbatShitta.rYehudah MelachaIntent.davarSheinoMitkaven false ≠ evaluateMelacha ShabbatShitta.rShimon MelachaIntent.davarSheinoMitkaven false := by decide +kernel
+
+/-- [Ketubot 6b:13] (mishnah, kernel=Shabbat, app_votes=3/3, stmt_votes=2/3): אם לעשות לה פה — חייב -/
+theorem intended_lancing_liable_both_shittot : ∀ s : ShabbatShitta, evaluateMelacha s MelachaIntent.standardIntended false = ShabbatVerdict.torahLiable := by intro s; cases s <;> rfl
+
+end Daf_6b
 
 namespace Daf_9a
 open Talmud.Semantics.MetaRules
@@ -104,6 +151,17 @@ theorem ketubot_15b_rov_beats_karov : permittedByEvidence EvidenceRule.standardR
 theorem ketubot_15b_fixed_place_stringent : ∀ r : EvidenceRule, permittedByEvidence r ({ isFixedPlace := true, majorityPermitted := true, nearestPermitted := true } : EvidenceCase) = false := by intro r; cases r <;> rfl
 
 end Daf_15b
+
+namespace Daf_23a
+open Talmud.Semantics.FamilyStatus
+
+/-- [Ketubot 23a:2] (memra, kernel=FamilyStatus, app_votes=2/3, stmt_votes=1/3): והאי דקאמר ״נתקדשה״ — הוה ליה חד, ואין דבריו של אחד במקום שנים -/
+theorem single_witness_kiddushin_void_two_valid : evaluateKiddushin KiddushinShitta.beitHillel { mode := KiddushinMode.kesef, valuePerutot := 1, twoKosherWitnesses := false, womanConsents := true, barrier := RelationBarrier.none } = KiddushinOutcome.void ∧ evaluateKiddushin KiddushinShitta.beitHillel { mode := KiddushinMode.kesef, valuePerutot := 1, twoKosherWitnesses := true, womanConsents := true, barrier := RelationBarrier.none } = KiddushinOutcome.validPermitted := by decide +kernel
+
+/-- [Ketubot 23a:3] (memra, kernel=FamilyStatus, app_votes=2/3, stmt_votes=1/3): תרוייהו באשת איש קמסהדי -/
+theorem single_witness_get_invalid_two_valid : getValid { writtenLishmah := true, husbandWilling := true, detachedFromGround := true, deliveredToWifeDomain := true, twoKosherWitnesses := false } = false ∧ getValid { writtenLishmah := true, husbandWilling := true, detachedFromGround := true, deliveredToWifeDomain := true, twoKosherWitnesses := true } = true := by decide +kernel
+
+end Daf_23a
 
 namespace Daf_30a
 open Talmud.Semantics.Liability
@@ -298,6 +356,20 @@ theorem keren_tam_muad_always_differ : allDomains.all (fun d => allObjects.all (
 
 end Daf_41b
 
+namespace Daf_46b
+open Talmud.Semantics.FamilyStatus
+
+/-- [Ketubot 46b:2] (mishnah, kernel=FamilyStatus, app_votes=3/3, stmt_votes=1/3): האב זכאי בבתו בקידושיה בכסף -/
+theorem kesef_kiddushin_valid_hillel : evaluateKiddushin KiddushinShitta.beitHillel { mode := KiddushinMode.kesef, valuePerutot := 1, twoKosherWitnesses := true, womanConsents := true, barrier := RelationBarrier.none } = KiddushinOutcome.validPermitted := by decide +kernel
+
+/-- [Ketubot 46b:2] (mishnah, kernel=FamilyStatus, app_votes=3/3, stmt_votes=1/3): בקידושיה בכסף, בשטר, ובביאה -/
+theorem shtar_and_biah_kiddushin_valid_all_shittot : ∀ s : KiddushinShitta, evaluateKiddushin s { mode := KiddushinMode.shtar, valuePerutot := 0, twoKosherWitnesses := true, womanConsents := true, barrier := RelationBarrier.none } = KiddushinOutcome.validPermitted ∧ evaluateKiddushin s { mode := KiddushinMode.biah, valuePerutot := 0, twoKosherWitnesses := true, womanConsents := true, barrier := RelationBarrier.none } = KiddushinOutcome.validPermitted := by intro s; cases s <;> decide +kernel
+
+/-- [Ketubot 46b:13] (memra, kernel=FamilyStatus, app_votes=3/3, stmt_votes=1/3): איתקוש הוויות להדדי -/
+theorem shtar_biah_hekesh_equivalent : ∀ (s : KiddushinShitta) (w c : Bool) (b : RelationBarrier), evaluateKiddushin s { mode := KiddushinMode.shtar, valuePerutot := 0, twoKosherWitnesses := w, womanConsents := c, barrier := b } = evaluateKiddushin s { mode := KiddushinMode.biah, valuePerutot := 0, twoKosherWitnesses := w, womanConsents := c, barrier := b } := by intro s w c b; cases s <;> cases w <;> cases c <;> cases b <;> rfl
+
+end Daf_46b
+
 namespace Daf_56b
 open Talmud.Semantics.Status
 
@@ -395,6 +467,17 @@ theorem ketubot_74b_sage_vs_doctor_differ : ∃ a : Nat, violatesVow CancelMode.
 
 end Daf_74b
 
+namespace Daf_82a
+open Talmud.Semantics.FamilyStatus
+
+/-- [Ketubot 82a:4] (memra, kernel=FamilyStatus, app_votes=2/3, stmt_votes=1/3): ההוא גברא דנפלה ליה יבמה במתא מחסיא -/
+theorem ketubot_82a_yevamah_falls_requires_yibbum_or_chalitzah : Talmud.Semantics.FamilyStatus.evaluateYibbum { husbandDiedChildless := true, hasPaternalBrother := true, brotherWasAliveBeforeDeath := true, wifeIsErvahToBrother := false } = Talmud.Semantics.FamilyStatus.YibbumVerdict.yibbumOrChalitzahRequired ∧ Talmud.Semantics.FamilyStatus.evaluateYibbum { husbandDiedChildless := true, hasPaternalBrother := true, brotherWasAliveBeforeDeath := true, wifeIsErvahToBrother := true } = Talmud.Semantics.FamilyStatus.YibbumVerdict.exemptByErvah := by decide +kernel
+
+/-- [Ketubot 82a:12] (memra, kernel=FamilyStatus, app_votes=2/3, stmt_votes=1/3): לומר שמגרשה בגט ומחזירה -/
+theorem ketubot_82a_get_requires_all_conditions : Talmud.Semantics.FamilyStatus.getValid { writtenLishmah := true, husbandWilling := true, detachedFromGround := true, deliveredToWifeDomain := true, twoKosherWitnesses := true } = true ∧ Talmud.Semantics.FamilyStatus.getValid { writtenLishmah := true, husbandWilling := false, detachedFromGround := true, deliveredToWifeDomain := true, twoKosherWitnesses := true } = false := by decide +kernel
+
+end Daf_82a
+
 namespace Daf_83a
 open Talmud.Semantics.Status
 
@@ -433,5 +516,33 @@ theorem ketubot_84a_against_torah_act_stands : ∀ (s : TenaiShitta) (t : TenaiF
 theorem ketubot_84a_valid_condition_binds : ∀ (t : TenaiForm), t.achievable = true → t.notAgainstTorah = true → conditionalActHolds TenaiShitta.rChaninaBenGamliel t false = false := by intro t h1 h2; simp [conditionalActHolds, tenaiValid, h1, h2]
 
 end Daf_84a
+
+namespace Daf_86b
+open Talmud.Semantics.FamilyStatus
+
+/-- [Ketubot 86b:2] (kushya, kernel=FamilyStatus, app_votes=2/3, stmt_votes=2/3): הרי זה גיטיך, ולא תתגרשי בו אלא לאחר שלשים יום -/
+theorem get_placed_without_wife_domain_delivery_invalid : getValid { writtenLishmah := true, husbandWilling := true, detachedFromGround := true, deliveredToWifeDomain := false, twoKosherWitnesses := true } = false := by decide +kernel
+
+/-- [Ketubot 86b:4] (terutz, kernel=FamilyStatus, app_votes=2/3, stmt_votes=2/3): אדרבה, מגורשת, מדרב נחמן -/
+theorem get_delivered_all_conditions_valid : getValid { writtenLishmah := true, husbandWilling := true, detachedFromGround := true, deliveredToWifeDomain := true, twoKosherWitnesses := true } = true := by decide +kernel
+
+/-- [Ketubot 86b:3] (memra, kernel=FamilyStatus, app_votes=2/3, stmt_votes=1/3): אינה מגורשת, מדרב ושמואל -/
+theorem get_not_delivered_differs_from_delivered : getValid { writtenLishmah := true, husbandWilling := true, detachedFromGround := true, deliveredToWifeDomain := false, twoKosherWitnesses := true } ≠ getValid { writtenLishmah := true, husbandWilling := true, detachedFromGround := true, deliveredToWifeDomain := true, twoKosherWitnesses := true } := by decide +kernel
+
+end Daf_86b
+
+namespace Daf_102b
+open Talmud.Semantics.FamilyStatus
+
+/-- [Ketubot 102b:8] (beraita, kernel=FamilyStatus, app_votes=3/3, stmt_votes=1/3): אין כותבין שטרי אירוסין ונשואין אלא מדעת שניהם -/
+theorem shtar_without_consent_void : ∀ s : Talmud.Semantics.FamilyStatus.KiddushinShitta, Talmud.Semantics.FamilyStatus.evaluateKiddushin s { mode := Talmud.Semantics.FamilyStatus.KiddushinMode.shtar, valuePerutot := 0, twoKosherWitnesses := true, womanConsents := false, barrier := Talmud.Semantics.FamilyStatus.RelationBarrier.none } = Talmud.Semantics.FamilyStatus.KiddushinOutcome.void := by intro s; cases s <;> decide
+
+/-- [Ketubot 102b:8] (memra, kernel=FamilyStatus, app_votes=3/3, stmt_votes=1/3): הא מדעת שניהם כותבין -/
+theorem shtar_with_consent_valid : ∀ s : Talmud.Semantics.FamilyStatus.KiddushinShitta, Talmud.Semantics.FamilyStatus.evaluateKiddushin s { mode := Talmud.Semantics.FamilyStatus.KiddushinMode.shtar, valuePerutot := 0, twoKosherWitnesses := true, womanConsents := true, barrier := Talmud.Semantics.FamilyStatus.RelationBarrier.none } = Talmud.Semantics.FamilyStatus.KiddushinOutcome.validPermitted := by intro s; cases s <;> decide
+
+/-- [Ketubot 102b:9] (machloket, kernel=FamilyStatus, app_votes=3/3, stmt_votes=1/3): רב פפא ורב שרביא אמרי: אינה מקודשת -/
+theorem rav_papa_no_consent_not_mekudeshet : ∀ m : Talmud.Semantics.FamilyStatus.KiddushinMode, Talmud.Semantics.FamilyStatus.evaluateKiddushin Talmud.Semantics.FamilyStatus.KiddushinShitta.beitHillel { mode := m, valuePerutot := 192, twoKosherWitnesses := true, womanConsents := false, barrier := Talmud.Semantics.FamilyStatus.RelationBarrier.none } = Talmud.Semantics.FamilyStatus.KiddushinOutcome.void := by intro m; cases m <;> decide
+
+end Daf_102b
 
 end Talmud.Semantics.Corpus.Ketubot
