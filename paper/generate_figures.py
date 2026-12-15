@@ -90,7 +90,7 @@ for b, v in zip(bars, r_vals):
              ha='center', va='bottom', fontsize=6.2, color='#2D3748', linespacing=1.15)
 
 ax2.set_xticks(rx)
-ax2.set_xticklabels(r_labels, fontsize=6.9, rotation=18, ha='right')
+ax2.set_xticklabels(r_labels, fontsize=6.6, rotation=28, ha='right', rotation_mode='anchor')
 ax2.set_ylim(0, 1190)
 ax2.set_ylabel('Compiled Layer 2 Theorems')
 ax2.set_title('(b) Dialectical Roles (n = 3,184)', loc='left', pad=7)
