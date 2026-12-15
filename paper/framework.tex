@@ -1,0 +1,93 @@
+\section{Related Work}
+\label{sec:related}
+
+\minihead{Computational law and formal legal reasoning.} Formalizing statutory law as executable code dates back to logic-programming encodings of the British Nationality Act~\citep{sergot1986british}. Modern systems such as Catala~\citep{merigoux2021catala} compile literate legal specifications into verified tax and benefits engines, while proof-platform extensions explore statutory invariants in proof assistants~\citep{delaet2022turning}. Most closely related to our kernel design is the Godel formalization of United States statutory law in Lean~4~\citep{lexifina2025leanuslaw}, which demonstrates that string-free algebraic encodings can certify structural consistency and surface statutory loopholes directly inside a proof-checker kernel. Complementing statutory engines, computational argumentation formalizes defeasible legal reasoning and competing precedents~\citep{benchcapon2007argumentation,prakken2015law}, and benchmark suites such as LegalBench~\citep{guha2023legalbench} evaluate legal reasoning in language models without kernel-checked proofs. In contrast to single-statute encodings and unverified benchmarks, we formalize an entire multi-vocal legal canon by parameterizing competing rabbinic authorities inside closed decidable kernels.
+
+\minihead{Formal studies of Talmudic logic.} Quantitative and logical analyses of Talmudic reasoning have illuminated individual sugyot (legal units), notably Aumann and Maschler's game-theoretic resolution of the Ketubot bankruptcy problem~\citep{aumann1985game} and the multi-volume formal logic series of Abraham, Gabbay, and Schild~\citep{abraham2011talmudic} modeling hermeneutic inference rules such as \emph{kal va-chomer} and \emph{dayo}. Open digital scholarship, especially Sefaria's William Davidson Edition of the Babylonian Talmud and its citation link graph~\citep{sefaria2024davidson}, provides machine-readable primary text and cross-references across all thirty-seven tractates. To our knowledge, prior formalizations of Talmudic jurisprudence analyze selected sugyot by hand rather than verifying structural integrity and semantic theorems across every tractate inside a single proof assistant.
+
+\minihead{Autoformalization and compiler-in-the-loop verification.} Large language models have enabled automated translation of informal mathematics into formal proof assistants~\citep{polu2020gptf,wu2022autoformalization}, with Draft-Sketch-Prove~\citep{jiang2023dsp} and retrieval-augmented frameworks such as LeanDojo~\citep{yang2023leandojo} improving proof search by coupling neural generation with compiler feedback. Self-consistency~\citep{wang2023selfconsistency} aggregates independent reasoning paths to filter single-sample errors. Our Layer~2 pipeline adapts compiler-in-the-loop synthesis and multi-pass sampling to an uncurated historical legal corpus, adding deterministic Hebrew/Aramaic quotation provenance checks and closed-kernel non-triviality gates that prevent models from fabricating rules or inventing axioms.
+
+\section{Two-Layer Corpus Formalization}
+\label{sec:framework}
+
+In this section we develop our two-layer architecture for formalizing a complete, contested legal corpus in Lean~4~\citep{moura2021lean4}. A whole-corpus legal formalization must draw a strict line between properties that hold mechanically across the raw text and normative claims that depend on semantic modeling choices. We organize the framework around four components (Figure~\ref{fig:architecture}):
+\begin{itemize}[leftmargin=1.3em,itemsep=1.5pt,topsep=2pt,parsep=0pt]
+\item \textbf{Canonical coordinate system (Layer~1; Section~\ref{sec:layer1}).} Finite decidable types for all 37 Bavli tractates, 63 Mishnah tractates, and 39 Tanakh books, compiled into pre-balanced binary search trees so coordinate membership, pagination gaps, cross-reference integrity, and dialectical markers reduce inside Lean's kernel.
+\item \textbf{Closed, opinion-parameterized semantic kernels (Layer~2; Section~\ref{sec:layer2}).} Fourteen string-free finite algebraic modules encoding legal rules and explicit authority parameters $\theta\in\Theta$, so that disputes are proved as formal separations rather than resolved by fiat.
+\item \textbf{Provenance-gated three-pass consensus (Section~\ref{sec:consensus}).} A deterministic admission protocol combining stage-one domain routing, verbatim Hebrew/Aramaic quotation verification, compiler-feedback repair, and majority voting across three independent readings per amud.
+\item \textbf{Two-tier bilateral statement verifier (Section~\ref{sec:twotier}).} An interactive checking engine that tests both a proposition $P$ and its negation $\neg P$ inside the closed kernels (Tier~1) or inside an isolated, zero-axiom dynamic model for novel contemporary rules (Tier~2).
+\end{itemize}
+
+\subsection{Canonical Coordinates and Structural Verification}
+\label{sec:layer1}
+
+Before formalizing legal doctrines, a proof checker must verify that the underlying corpus coordinates, citations, and textual annotations are internally consistent. Checking tens of thousands of cross-references by linear scan inside a dependent type theory kernel quickly becomes computationally prohibitive. Representing each tractate's pagination map as a pre-balanced binary search tree over natural-number keys makes coordinate lookup logarithmic inside kernel reduction.
+
+\begin{definition}[Canonical corpus coordinate system]\label{def:coords}
+Let $\mathcal{B}$, $\mathcal{M}$, and $\mathcal{V}$ denote the finite enumeration types of the 37 Babylonian Talmud tractates, 63 Mishnah tractates, and 39 Tanakh books. A Bavli coordinate is a triple $(b, a, s)$ specifying tractate $b\in\mathcal{B}$, zero-indexed amud $a\in\mathbb{N}$, and one-indexed segment $s\in\mathbb{N}$. Each tractate $b$ carries a balanced binary search tree $T_b$ mapping every non-empty amud index $a$ to its exact segment count $n_b(a)>0$. Coordinate validity is the decidable predicate
+\begin{equation}
+\mathrm{valid}(b,a,s) \;\Longleftrightarrow\; (a \in T_b) \;\wedge\; (1 \le s \le n_b(a)),
+\label{eq:coord}
+\end{equation}
+with analogous balanced-tree predicates for Mishnah chapter-mishnah pairs and Tanakh chapter-verse pairs.
+\end{definition}
+
+Under Definition~\ref{def:coords}, every structural claim about the corpus reduces to a finite decidable check proved directly by kernel reduction (\emph{decide +kernel}) with zero custom axioms. Specifically, Layer~1 proves four families of corpus-wide theorems: (i)~tractate pagination consistency and exact enumeration of empty amud gaps within each folio span; (ii)~exact validity of every in-bounds cross-reference and exact invalidity of every dangling cross-reference across Sefaria's primary link graph (covering Mesorat HaShas parallel sugyot, Tanakh citations, Mishnah citations, structural Mishnah-in-Talmud links, and inter-Bavli links); (iii)~coordinate pinning of every canonical dialectical marker detected across all 81,793 primary segments, including unresolved questions (\emph{teiku}) and explicit formal refutations (\emph{teyuvta}); and (iv)~coordinate soundness for all 681 logged structural anomalies and open dialectical gaps.
+
+\subsection{Closed Semantic Kernels and Opinion Separation}
+\label{sec:layer2}
+
+Encoding legal text directly as strings or uninterpreted predicates allows an automated prover to assert contradictory rules without triggering a type error. Following the string-free kernel discipline of~\citet{lexifina2025leanuslaw}, Layer~2 restricts all semantic formalization to closed finite algebraic structures whose evaluation functions are total and decidable. Crucially, where rabbinic authorities disagree on a legal rule, the kernel does not hard-code one outcome; it elevates the interpretive school to an explicit parameter.
+
+\begin{definition}[Closed opinion-parameterized legal kernel]\label{def:kernel}
+A closed legal kernel $\K = (\Theta, \mathcal{X}, \mathcal{Y}, f_\K)$ consists of a finite nonempty type of legal authority parameters $\Theta$ (representing Tannaitic, Amoraic, or Rishonic opinions), a finite decidable fact space $\mathcal{X}$, a finite outcome space $\mathcal{Y}$, and a total computable adjudication function $f_\K : \Theta \times \mathcal{X} \to \mathcal{Y}$ defined strictly within Lean's foundational axioms (zero custom axioms, zero strings, and zero escape hatches). A proposition $P$ over $\K$ is \emph{kernel-verified} if $\vdash_{\mathrm{Lean}} P$ holds with axiom footprint restricted to Lean's standard kernel axioms (at most propositional extensionality).
+\end{definition}
+
+Parameterizing adjudication by $\theta\in\Theta$ resolves the central tension of multi-vocal legal corpora. Rather than asking whether a disputed rule is unconditionally true, the kernel certifies two distinct kinds of theorems: universal invariants that hold identically across every modeled opinion, and separation theorems proving that two named authorities diverge on an explicit factual witness.
+
+\begin{theorem}[Soundness of opinion separation and invariance]\label{t:separation}
+Let $\K = (\Theta, \mathcal{X}, \mathcal{Y}, f_\K)$ be a closed legal kernel.
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=2pt,parsep=0pt]
+\item (\emph{Dispute consistency}) If $\theta_1, \theta_2 \in \Theta$ and $x \in \mathcal{X}$ satisfy $f_\K(\theta_1, x) \neq f_\K(\theta_2, x)$, then encoding both rulings inside $\K$ remains consistent within Lean's type theory, and the witnessing disagreement $\exists x,\, f_\K(\theta_1, x) \neq f_\K(\theta_2, x)$ is decidable in $O(|\mathcal{X}|)$ kernel evaluations.
+\item (\emph{Universal invariance}) Conversely, a consensus rule $R \subseteq \mathcal{X}\times\mathcal{Y}$ holds universally across all modeled authorities, $\forall \theta\in\Theta\,\forall x\in\mathcal{X}_0,\, (x, f_\K(\theta,x))\in R$, if and only if exhaustive finite reduction over $\Theta\times\mathcal{X}_0$ succeeds without counterexample.
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{t:separation} explains why opinion-parameterized kernels preserve Talmudic dialectic cleanly. For example, on Keritot 14a, three Tannaitic views on stacked prohibitions (Rabbi Shimon, the Sages, and Rabbi Yosi) are proved pairwise distinct inside the Deontic kernel via explicit concrete witnesses, while on Avodah Zarah 36a, the Authority kernel proves the exact biconditional separating Rambam's and Raavad's readings of when a later court may repeal an earlier decree. Neither opinion is erased, yet both are checked mechanically for internal consistency (proofs in Appendix~\ref{app:proofs}).
+
+\subsection{Provenance-Gated Consensus and Two-Tier Verification}
+\label{sec:consensus}
+
+Scaling formalization from hand-crafted sugyot to 5,349 amudim requires automated translation from primary Hebrew and Aramaic text into Lean~4. Even strong language models can make two complementary errors on raw Talmudic pages: hallucinating an applicability match on a narrative or out-of-domain amud, or generating a syntactically valid Lean tautology (such as $1+1=2$) that never invokes the legal kernel or quotes the source folio.
+
+To block both errors deterministically, our Layer~2 pipeline processes every amud $a$ in two stages. First, a lightweight router assigns $a$ to one of the fourteen closed kernels or to two explicit rejection classes (Aggadah and OtherHalakha). Second, every in-kernel candidate amud undergoes $R=3$ independent formalization passes. Each pass must either abstain as out-of-kernel or emit claims that pass four deterministic gates: (1)~verbatim quotation provenance (at least six consecutive Hebrew letters appearing verbatim in the cited segment after stripping HTML, vowelization, and punctuation); (2)~kernel non-triviality (syntactic dependence on defined constants of the routed kernel); (3)~zero forbidden tokens (rejecting incomplete proofs, custom axioms, and unverified native evaluation); and (4)~full Lean~4.36.0 elaboration with at most two compiler-feedback repair rounds. An amud enters the compiled corpus if and only if at least two of the three independent passes return applicable, verified claims.
+
+\begin{theorem}[Provenance-gated majority suppression]\label{t:consensus}
+Suppose each independent reading of an out-of-kernel or unformalizable amud falsely passes all deterministic provenance and Lean compilation gates with probability at most $p < 1/2$. Under strict three-pass majority admission ($\ge 2/3$ applicable votes), the false-admission probability satisfies
+\begin{equation}
+\Prob(\text{false admission}) \;\le\; 3p^2 - 2p^3 \;<\; p,
+\label{eq:consensus}
+\end{equation}
+while every admitted theorem $T$ is guaranteed to carry a verified verbatim coordinate $(b,a,s)$ with $\mathrm{valid}(b,a,s)=\mathrm{true}$ and an axiom footprint containing zero custom axioms.
+\end{theorem}
+
+Theorem~\ref{t:consensus} highlights the practical role of three-pass consensus: when single-pass false positives are already low (for instance $p=0.05$), majority voting cuts false admission by an order of magnitude ($3p^2-2p^3 \approx 0.007$) while also separating unanimous ($3/3$) from borderline ($2/3$) legal mappings. Moreover, exact character-for-character agreement of Lean statements across independent passes provides a strong empirical signal of canonical formalization.
+
+\label{sec:twotier}
+Finally, a closed corpus of fourteen kernels raises a natural question when deployed as an interactive statement checker: what happens when a user asks about a halakhic rule inside the closed kernels versus a contemporary edge case (such as digital assets under commercial custom) or a narrative Aggadic passage?
+
+\begin{proposition}[Bilateral decidability and two-tier isolation]\label{p:bilateral}
+For any closed proposition $P$ formulated inside a decidable Layer~2 kernel $\K$, Lean's kernel decides the pair $(\vdash P, \vdash \neg P)$ bilaterally: exactly one of $P$ (proved) or $\neg P$ (refuted) compiles under finite kernel reduction, preventing silent acceptance of false claims. Escalating an out-of-kernel normative query $q$ to a self-contained, zero-axiom dynamic module $\K_{\mathrm{dyn}}(q)$ preserves the exact axiom soundness of the closed corpus $\bigcup_{i=1}^{14}\K_i$ provided $\K_{\mathrm{dyn}}(q)$ is elaborated in an isolated temporary workspace and labeled separately from closed-kernel verdicts.
+\end{proposition}
+
+Proposition~\ref{p:bilateral} underpins our live verification engine: closed-kernel claims receive bilateral Tier~1 verdicts (testing both $P$ and $\neg P$ with automatic repair on syntax errors), contemporary rules outside the fourteen kernels receive clearly labeled Tier~2 dynamic verdicts under strict positive-polarity translation (so that false claims refute $\neg P$ rather than vacuous truth), and narrative Aggadah falls back cleanly to full-text lookup across all 81,793 Bavli segments.
+
+\subsection{Scope of the Fourteen Closed Kernels}
+\label{sec:kernels14}
+
+Our fourteen closed kernels partition naturally into five meta-legal engines and nine normative halakhic domains spanning the four divisions of the \emph{Shulchan Aruch} and \emph{Mishneh Torah}:
+\begin{itemize}[leftmargin=1.3em,itemsep=1.5pt,topsep=2pt,parsep=0pt]
+\item \textbf{Five meta-legal kernels:} \emph{Liability} (the four primary tort categories, warning transitions, and public-domain exemptions), \emph{Deontic} (prohibition stacking across inclusive and expanding rules), \emph{Authority} (court jurisdiction, decree entrenchment, and emergency suspension), \emph{Status} (retroactive conditions, stipulation validity, and vow annulment), and \emph{MetaRules} (a fortiori inference with proportionality limits, majority, legal presumption, and double doubt).
+\item \textbf{Nine normative halakhic kernels:} \emph{Mitzvot} (613 commandments and exemptions), \emph{Shabbat} (39 labors, domains, cooking, timers, medicine, and eruv), \emph{Kashrut} (species, meat-dairy waiting, nullification, utensils, kashering, and fish), \emph{Berachot and Tefillah} (blessings, quorum, Amidah omissions, mezuzah, and tefillin), \emph{Moed} (Pesach, Yom Kippur, Sukkah, Chanukah, and Megillah), \emph{Family Status} (marriage, divorce, levirate law, purity, and seclusion), \emph{Civil Law} (guardians, acquisitions, usury, inheritance, wages, and Sanhedrin voting), \emph{Temple and Purity} (sacrifices, impurity, tithes, sabbatical year, and Nazirite vows), and \emph{Ethics and Noahide} (Noahide laws, saving life, speech, mourning, Kohen impurity, and firstborn redemption).
+\end{itemize}
+Representative hand-verified foundational theorems across these kernels, including the structural separation of tort archetypes on Bava Kamma 2a and the Sanhedrin unanimous-conviction acquittal rule, are listed in Appendix~\ref{app:proofs}.

@@ -1,0 +1,126 @@
+\section{Empirical Evaluation}
+\label{sec:experiments}
+
+To validate our two-layer architecture across a complete historical legal canon, we implemented and audited the entire system in Lean~4.36.0 over Sefaria's William Davidson Edition of the Babylonian Talmud~\citep{sefaria2024davidson} (all 37 tractates, 5,349 non-empty amudim, 81,793 primary Hebrew/Aramaic segments, and 1,855,550 words), alongside the full canonical indices of all 63 Mishnah tractates (4,192 mishnayot) and all 39 Tanakh books (23,206 verses). Our evaluation answers four concrete questions:
+\begin{enumerate}[leftmargin=1.4em,itemsep=1pt,topsep=2pt,parsep=0pt]
+\item What structural, referential, and dialectical anomalies emerge when an entire Talmudic corpus and its open link graph are checked mechanically inside Lean's kernel (Layer~1)?
+\item How do distinct model families compare on routing accuracy, first-pass Lean compilation, quotation provenance, and multi-opinion theorem complexity during controlled calibration?
+\item What consensus yield, kernel coverage, and dialectical structure result from running three-pass verification across all 5,349 Bavli amudim?
+\item How reliably does the two-tier live verifier handle bilateral natural-language queries across all four divisions of classical Jewish law?
+\end{enumerate}
+Complete 37-tractate census tables and per-kernel counts are provided in Appendix~\ref{app:census}.
+
+\subsection{Layer 1 Whole-Bavli Structural and Dialectical Audit}
+\label{sec:exp_layer1}
+
+Compiling all 37 tractate modules, cross-reference proof files, dialectical scans, and fault registries inside Lean~4.36.0 verifies 55,548 exact primary cross-references (24,062 Mesorat HaShas parallel links, 23,371 Tanakh citations, 4,854 Mishnah citations, 2,390 structural Mishnah-in-Talmud links, and 871 other inter-Bavli links) with zero custom axioms. Even before semantic translation begins, mechanical kernel checking uncovers four verifiable structural discoveries across the canon:
+
+\minihead{Pagination and Mishnah coverage anomalies.} Across all 37 Bavli tractates, the kernel proves that exactly one tractate contains an empty amud inside its folio span (Nazir 33b, amud index 65), and exactly one tractate does not begin on folio 2a (Tamid, starting at 25b, amud index 49). After expanding multi-mishnah ranges, every Mishnah across all 37 Bavli-covered tractates maps to a valid Bavli segment except a single unmapped item: Mishnah Tamid 3:9.
+
+\minihead{Fifty-two kernel-proved dangling citations.} Mechanical verification of Sefaria's link graph against the Masoretic Tanakh and Mishnah balanced trees isolates exactly 52 out-of-bounds references, each proved invalid inside Lean. Eleven reflect Masoretic-versus-Christian versification offsets in Exodus 20 (links pointing to Exodus 20:24 or 20:26 where the Masoretic chapter ends at verse 23, e.g., Berakhot 6a:13 and Nazir 45a:10). The remaining 41 are genuine source-graph errors, including Berakhot 63b:12 citing Jeremiah 1:36 (chapter 1 contains 19 verses), Pesachim 96a:22 citing Numbers 9:46 (23 verses), Megillah 10b:28 citing Esther 8:20 (17 verses), and Beitzah 8a:8 citing Mishnah Bikkurim 4:9 (5 mishnayot).
+
+\minihead{Dialectical topology across 37 tractates.} Scanning all 81,793 normalized segments pins 318 open unresolved questions (\emph{teiku}) and 308 explicit formal refutations (\emph{teyuvta}), alongside 3,572 formal objections (\emph{kushya}), 1,556 resolutions (\emph{terutz}), and 1,811 explicit disputes (\emph{machloket}). As Figure~\ref{fig:tractates}(b) illustrates, dialectical tension concentrates sharply by subject matter: Chullin (29) and Menachot (28) lead Shas in unresolved \emph{teiku} questions, Shabbat leads in formal objections (263), and Temurah leads the entire Talmud in decisive \emph{teyuvta} refutations (26) despite spanning only 65 amudim (0.40 refutations per amud, roughly five times the corpus mean).
+
+\subsection{Stage 2 Calibration: Model Comparison and Provenance}
+\label{sec:exp_calib}
+
+\begin{figure*}[t!]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/fig_calibration_checker.pdf}
+\caption{Stage~2 calibration and whole-Shas consensus filtering. (a)~Controlled comparison of gemini\_3\_flash (low reasoning) and claude\_sonnet\_5\_5 on 7-way routing (15 amudim) and three-pass Lean~4 formalization (5 in-domain halakhic amudim plus 1 Aggadah trap, 18 readings per model). Both models achieve 100\% routing accuracy and 0\% Aggadah hallucination, but claude\_sonnet\_5\_5 delivers 100\% first-pass Lean compilation and $5.2\times$ higher multi-shitta contrast density. (b)~Whole-Shas three-pass consensus partition across all 4,952 routed candidate amudim under the 14-kernel pipeline.}
+\label{fig:calib}
+\end{figure*}
+
+Before running whole-corpus formalization, we conducted a controlled calibration comparing two frontier model families (gemini\_3\_flash with low reasoning effort and claude\_sonnet\_5\_5) on two benchmarks: (i)~7-way corpus routing over 15 gold-labeled amudim across 11 tractates (10 in-domain halakhic pages, 2 out-of-domain halakhic controls, and 3 Aggadah controls); and (ii)~three-pass Lean~4 formalization across 5 in-domain amudim (one per foundational kernel, 15 readings per model) plus one Aggadah trap (Gittin 56a, Kamtza and Bar Kamtza, handed the Liability kernel directly to measure forced hallucination).
+
+\begin{table}[t!]
+\caption{Stage~2 calibration on primary Hebrew/Aramaic amudim (15 routing amudim; 15 in-domain + 3 Aggadah formalization readings per model). Cost is measured in USD per amud.}
+\label{tab:calib}
+\centering\scriptsize
+\renewcommand{\arraystretch}{0.88}
+\setlength{\tabcolsep}{3.6pt}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Metric & gemini\_3\_flash & claude\_sonnet\_5\_5 \\
+\midrule
+7-way routing accuracy ($n=15$) & $100.0\%$ & $100.0\%$ \\
+Routing latency / cost per amud & $7.03\text{s}$ / $\$0.0025$ & $3.20\text{s}$ / $\$0.0041$ \\
+First-pass full verification ($n=15$) & $40.0\%$ (6/15) & $\mathbf{100.0\%}$ (15/15) \\
+Post-repair full verification ($\le 2$ rounds) & $93.3\%$ (14/15) & $\mathbf{100.0\%}$ (15/15) \\
+Verbatim Hebrew quote pass rate & $100.0\%$ & $100.0\%$ \\
+Aggadah trap false-positive rate ($n=3$) & $\mathbf{0.0\%}$ (0/3) & $\mathbf{0.0\%}$ (0/3) \\
+Multi-shitta contrast claims ($\wedge,\neq$) & $12.0\%$ (6/50) & $\mathbf{62.3\%}$ (33/53) \\
+Mean theorem statement length & $111.2$ chars & $251.7$ chars \\
+3-pass formalization cost / amud & $\$0.0108$ & $\$0.0413$ \\
+\bottomrule
+\end{tabular}
+\vspace{-4pt}
+\end{table}
+
+Table~\ref{tab:calib} and Figure~\ref{fig:calib}(a) reveal a sharp separation between routing and formalization. On routing, both models achieve 100.0\% (15/15) accuracy with zero Aggadah misclassifications, making gemini\_3\_flash the cost-optimal Stage~1 router. On formalization, however, claude\_sonnet\_5\_5 achieves 100.0\% (15/15) first-pass verification with zero repair rounds, compared to 40.0\% (6/15) first-pass and 93.3\% (14/15) post-repair for gemini\_3\_flash. More importantly, semantic inspection shows that claude\_sonnet\_5\_5 expresses $5.2\times$ more multi-authority contrasts inside single theorems ($62.3\%$ vs.\ $12.0\%$, e.g., simultaneously separating Rabbi Shimon, the Sages, and Rabbi Yosi on Keritot 14a) with more than double the average statement length ($251.7$ vs.\ $111.2$ characters) and zero duplicate claims. Equally notable, neither model produced a single hallucinated theorem on the Gittin 56a Aggadah trap (0/6 total readings), confirming that the deterministic provenance and kernel non-triviality gates cleanly reject narrative text. Calibration also caught two engineering edge cases before whole-Shas scaling: bracketed citation stripping (recovering verbatim quote recall from 2/15 to 15/15 on gemini\_3\_flash) and gateway time-to-first-token timeouts under default reasoning effort.
+
+\subsection{Whole-Shas 14-Kernel Consensus Formalization}
+\label{sec:exp_wholeshas}
+
+Guided by calibration, we executed the full high-precision pipeline across all 5,349 non-empty amudim of the Babylonian Talmud: Stage~1 routing with gemini\_3\_flash ($\$10.21$ USD, zero errors) followed by Stage~2 three-pass formalization with claude\_sonnet\_5\_5 across all 4,952 routed in-kernel amudim (14,856 independent readings, $\$127.34$ USD, for a combined whole-Shas compute cost of $\$137.55$ USD).
+
+\begin{figure*}[t!]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_kernels_funnel.pdf}
+\caption{Whole-Shas Layer~2 formalization across 14 closed Lean~4.36.0 kernels. (a)~Routed candidate amudim (4,952 out of 5,349 total Bavli amudim, $92.6\%$) versus three-pass consensus amudim (1,095, $22.1\%$ yield), annotated with emitted theorem counts and per-kernel yield rates. (b)~Distribution of all 3,184 compiled Layer~2 consensus theorems across canonical Talmudic dialectical roles, alongside structural complexity counts (552 universal $\forall$, 938 exact multi-reading matches, and 2,156 multi-clause statements).}
+\label{fig:kernels}
+\end{figure*}
+
+\begin{figure*}[t!]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/fig_tractate_landscape.pdf}
+\caption{Corpus-wide empirical landscape across all 37 Bavli tractates. (a)~Top 16 tractates ranked by compiled Layer~2 consensus theorems, colored by Seder (order of the Talmud) and annotated with consensus amud counts. (b)~Dialectical tension across all 37 tractates plotting pinned unresolved \emph{teiku} questions ($n=318$) against decisive \emph{teyuvta} refutations ($n=308$), with marker area proportional to tractate length in amudim.}
+\label{fig:tractates}
+\end{figure*}
+
+\minihead{Compilation reliability and consensus yield.} Across all 14,856 readings, 14,787 (99.54\%) passed Lean~4.36.0 compilation, verbatim Hebrew/Aramaic provenance, non-triviality, and zero-shortcut checks on the very first pass, rising to 14,855/14,856 (99.99\%) within at most two compiler-feedback repair rounds. Under strict majority voting (Figure~\ref{fig:calib}(b)), 1,095 amudim reached consensus applicability (904 unanimous 3/3 and 191 majority 2/3), while 3,857 candidate amudim were cleanly rejected as outside the exact finite signatures of the closed kernels (3,621 unanimous 3/3 and 236 majority 2/3). Notice the sharpness of inter-pass agreement: 91.4\% of all routed amudim (4,525/4,952) achieved unanimous 3/3 agreement on whether the folio fell inside or outside the kernel boundary.
+
+\minihead{Coverage across kernels, tractates, and dialectical roles.} The pipeline emitted 3,184 kernel-verified Layer~2 consensus theorems across 35 of the 37 Bavli tractates (only Taanit, 35.6\% Aggadic, and short 25-amud Horayot yielded zero consensus amudim). Combined with Layer~1 structural proofs and hand-verified foundational sugyot, the repository compiles 3,977 total verified Lean~4 theorems across 216 modules and 434 build targets with zero unfinished proofs and zero custom axioms. Figure~\ref{fig:kernels}(a) shows that routing covers 92.6\% of the Talmud (with only 341 Aggadah and 56 OtherHalakha amudim excluded), while consensus yield varies substantially by formal tightness: \emph{Deontic} (50.0\%), \emph{Shabbat} (39.4\%, 505 theorems), \emph{Mitzvot} (39.0\%), and \emph{Liability} (36.4\%, 314 theorems) exhibit high density, whereas broad topical domains such as \emph{Civil Law} (10.0\%) and \emph{Temple and Purity} (15.1\%, 488 theorems) filter out narrative or procedural discussions not yet encoded in finite signatures. Figure~\ref{fig:kernels}(b) shows that compiled theorems span every layer of Talmudic dialectic rather than merely restating Mishnah clauses: Amoraic statements (\emph{memra}, 30.4\%) lead, followed by Mishnah (18.7\%), resolutions (\emph{terutz}, 13.3\%), external Tannaitic teachings (\emph{beraita}, 12.9\%), disputes (\emph{machloket}, 12.8\%), and formal objections (\emph{kushya}, 12.0\%). Structurally, 552 theorems (17.3\%) are universally quantified ($\forall$), 2,156 (67.7\%) encode multi-clause implications, conjunctions, or cross-authority inequalities, and 938 (29.5\%, across 598 amudim) reproduce character-for-character across multiple independent readings. Figure~\ref{fig:tractates}(a) shows that Shabbat (379 theorems), Bava Kamma (281), Chullin (223), Zevachim (208), and Yevamot (189) lead the canon in formal theorem yield.
+
+\subsection{Two-Tier Live Halakhic Statement Verification}
+\label{sec:exp_checker}
+
+Following the whole-Shas rerun, we expanded all eight practical halakhic kernels in two structured waves covering everyday rulings across all four divisions of the \emph{Shulchan Aruch} (Orach Chaim, Yoreh Deah, Even HaEzer, and Choshen Mishpat) and \emph{Mishneh Torah}, and wired them into a two-stage, two-tier live verification server. Given a natural-language question, a compact router selects either a single closed kernel (Tier~1), an isolated dynamic rule model (Tier~2), or full-text Bavli source lookup for Aggadah. In Tier~1, the verifier compiles both $P$ and $\neg P$ under Lean~4.36.0 with up to two automatic compiler-error repairs; in Tier~2, an isolated zero-axiom model enforces strict positive-polarity translation so that false claims compile as formal refutations ($\vdash \neg P$).
+
+\begin{table}[t!]
+\caption{Live end-to-end verification across all four divisions of classical Jewish law (HTTP 200, 0 custom axioms on every query).}
+\label{tab:live_eval}
+\centering\scriptsize
+\renewcommand{\arraystretch}{0.86}
+\setlength{\tabcolsep}{2.8pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+Query Summary & Tier / Kernel & Verdict & Tur \\
+\midrule
+Dairy in clean 24h meat pot & T1: Kashrut & Refuted & YD \\
+Kashering earthenware pot & T1: Kashrut & Refuted & YD \\
+Fish and dairy (Rema vs.\ Mechaber) & T1: Kashrut & Proved & YD \\
+Pre-set Shabbat timer (\emph{sha'on}) & T1: Shabbat & Proved & OC \\
+Electric bulb for Chanukah lamp & T1: Moed & Refuted & OC \\
+Omit Ya'aleh v'Yavo, R.C.\ Maariv & T1: Berachot & Refuted & OC \\
+Kohen at brother-in-law funeral & T1: Ethics & Refuted & YD \\
+C-section firstborn Pidyon HaBen & T1: Ethics & Refuted & YD \\
+Employer delaying wages (Bal Talin) & T1: CivilLaw & Proved & CM \\
+Interest without \emph{heter iska} & T1: CivilLaw & Refuted & YD/CM \\
+Bitcoin via \emph{kinyan situmta} & T2: Dynamic & Proved & CM \\
+Rabbi Akiva laughing at Temple & Source lookup & Bavli ref. & Aggadah \\
+\bottomrule
+\end{tabular}
+\vspace{-4pt}
+\end{table}
+
+Table~\ref{tab:live_eval} summarizes live end-to-end verification across twelve representative queries spanning every division of classical halakha, including subtle Ashkenazi-versus-Sephardi authority splits (such as eating fish with dairy under the Rema versus the Mechaber, and reheating cold soup in a primary vessel on Shabbat), bilateral refutations of common misconceptions (electric Chanukah bulbs, C-section firstborn redemption, Kohen corpse impurity for in-laws, and omitting \emph{Ya'aleh v'Yavo} at Rosh Chodesh evening prayer), modern commercial edge cases escalated cleanly to Tier~2 (Bitcoin acquisition under merchant custom, \emph{kinyan situmta}), and narrative Aggadah routed cleanly to verbatim Bavli passage lookup (Makkot 24b). Every query returned HTTP 200 with zero custom axioms and sub-two-second Lean~4 kernel check time.
+
+\section{Discussion}
+\label{sec:discussion}
+
+We studied whole-corpus formalization of a contested historical legal canon inside a proof-checker kernel, implementing a two-layer Lean~4 architecture across the entire Babylonian Talmud. Our empirical findings across 5,349 amudim, 14,856 readings, and 3,977 compiled theorems yield three conclusions. First, separating structural verification (Layer~1) from closed, opinion-parameterized kernels (Layer~2) makes whole-corpus auditing tractable: mechanical checking exposes concrete link-graph defects (52 dangling citations and one unmapped Mishnah) while keeping disputed authorities consistent through explicit type parameters rather than silent axioms. Second, deterministic provenance gates with three-pass consensus make automated formalization selective: 99.99\% of readings compile, Aggadah false positives drop to 0\%, and 91.4\% of routed amudim reach unanimous agreement on applicability for $\$137.55$ in API compute. Third, bilateral verification ($P$ vs.\ $\neg P$) inside closed kernels paired with isolated Tier~2 escalation turns a static formal corpus into an auditable query engine without compromising core axiom hygiene.
+
+\minihead{Limitations.} Three limitations merit note. First, Lean~4 compilation and verbatim quotation checks verify syntactic soundness and provenance, not deep philological faithfulness to medieval commentaries (Rashi, Tosafot, or later \emph{Acharonim}); a reading can compile cleanly while omitting a subtle nuance. Second, our 22.1\% consensus yield reflects deliberate conservatism: closed finite signatures admit only arguments matching pre-modeled decision functions, leaving procedural and multi-folio sugyot unformalized until kernels expand. Third, Tier~2 dynamic models check internal consistency of on-demand rules without three-pass corpus consensus, and should be read as structured analytical sketches rather than canonical encodings.
+
+\minihead{Future work.} Three directions follow naturally. First, cross-family consensus (combining readings from independent model families rather than three samples from one model) can reduce correlated interpretive errors at low compute cost. Second, extending both layers to the Jerusalem Talmud, \emph{Mishneh Torah}, \emph{Tur}, and \emph{Shulchan Aruch} with its glosses would enable formal cross-epoch tracking of how Talmudic disputes crystallize into settled law. Finally, encoding multi-amud dialectical chains as explicit proof trees would allow a proof assistant to verify complete arguments from opening Mishnah through objection, resolution, and final ruling.

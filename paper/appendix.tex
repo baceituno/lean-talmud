@@ -1,0 +1,141 @@
+\section{Proofs and Foundational Kernel Theorems}
+\label{app:proofs}
+
+\subsection{Proofs of Theoretical Results}
+
+\begin{proof}[Proof of Theorem~\ref{t:separation}]
+Let $\K = (\Theta, \mathcal{X}, \mathcal{Y}, f_\K)$ be a closed opinion-parameterized kernel as in Definition~\ref{def:kernel}.
+\begin{enumerate}[leftmargin=1.4em,itemsep=2pt,topsep=2pt,parsep=0pt]
+\item (\emph{Dispute consistency}) Because $f_\K : \Theta \times \mathcal{X} \to \mathcal{Y}$ is a total computable function in Lean's dependent type theory without custom axioms, the two rulings $y_1 = f_\K(\theta_1, x)$ and $y_2 = f_\K(\theta_2, x)$ evaluate to distinct inhabitants of the finite decidable type $\mathcal{Y}$ at distinct domain points $(\theta_1, x) \neq (\theta_2, x)$. No contradictory equality $y_1 = y_2$ is asserted; therefore the joint model remains consistent relative to Lean's kernel. Since $\mathcal{X}$ is finite and equality on $\mathcal{Y}$ is decidable, evaluating $f_\K(\theta_1, x) \neq f_\K(\theta_2, x)$ across $x \in \mathcal{X}$ terminates in at most $|\mathcal{X}|$ kernel reductions and decides the existential separation witness.
+\item (\emph{Universal invariance}) Because both $\Theta$ and $\mathcal{X}_0 \subseteq \mathcal{X}$ are finite decidable types and $R$ is decidable, universal quantification $\forall \theta \in \Theta\,\forall x \in \mathcal{X}_0,\, (x, f_\K(\theta, x)) \in R$ is decidable via finite enumeration over $\Theta \times \mathcal{X}_0$. Soundness and completeness follow directly from the finite decidability instance in Lean's standard kernel. \qedhere
+\end{enumerate}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{t:consensus}]
+Let $Z_1, Z_2, Z_3 \in \{0, 1\}$ denote the indicators that each of the three independent formalization passes emits at least one claim passing all four deterministic gates (verbatim Hebrew/Aramaic quotation provenance, kernel non-triviality, zero forbidden tokens, and Lean~4.36.0 compilation) on an out-of-kernel or unformalizable amud. By assumption, $Z_1, Z_2, Z_3$ are independent Bernoulli random variables with $\Prob(Z_r = 1) \le p < 1/2$. Majority admission requires $S = Z_1 + Z_2 + Z_3 \ge 2$. Since the binomial upper tail $\Prob(\mathrm{Bin}(3, q) \ge 2) = 3q^2(1-q) + q^3 = 3q^2 - 2q^3$ is strictly increasing in $q \in [0, 1]$, we obtain
+\[
+\Prob(S \ge 2) \;\le\; 3p^2 - 2p^3 \;=\; p - p(1-p)(1-2p) \;<\; p
+\]
+for every $p \in (0, 1/2)$. Every admitted theorem $T$ is further checked deterministically against Definition~\ref{def:coords} ($\mathrm{valid}(b,a,s) = \mathrm{true}$) and elaborated by Lean~4.36.0 with zero custom axioms, guaranteeing coordinate validity and axiom hygiene on every compiled output.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{p:bilateral}]
+For any closed proposition $P$ over a decidable kernel $\K$, finite decidability supplies a constructive decision procedure returning either a proof term $t : P$ or a proof term $t' : \neg P$. Testing both $\vdash P$ and $\vdash \neg P$ inside Lean's kernel therefore compiles exactly one branch (assuming consistency of Lean's standard kernel), eliminating false-positive acceptance of unprovable or false statements. For out-of-kernel queries routed to Tier~2, elaborating $\K_{\mathrm{dyn}}(q)$ in an isolated temporary workspace that neither modifies nor imports into the closed modules $\bigcup_{i=1}^{14} \K_i$ ensures that the axiom footprint and theorem graph of the closed corpus remain strictly invariant.
+\end{proof}
+
+\subsection{Representative Kernel-Verified Theorems}
+
+Table~\ref{tab:app_examples} collects representative theorems compiled directly inside Lean~4.36.0 across Layer~1 and Layer~2 with zero custom axioms. Every statement reduces inside Lean's kernel and preserves explicit authority separations where classical rabbinic commentators disagree.
+
+\begin{table}[h!]
+\caption{Representative Layer~1 and Layer~2 theorems verified inside Lean~4.36.0 (0 unfinished proofs, 0 custom axioms).}
+\label{tab:app_examples}
+\centering\small
+\renewcommand{\arraystretch}{1.05}
+\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Layer / Kernel & Primary Source & Verified Theorem Summary \\
+\midrule
+Layer~1 (Audit) & Nazir 33b; Tamid 25b & Exact unique empty amud and non-2a tractate start across all 37 tractates \\
+Layer~1 (Refs) & Sefaria Link Graph & 55,548 valid primary links and 52 exact out-of-bounds citations proved \\
+Liability & Bava Kamma 2a--3b & Four tort archetypes (horn, tooth, foot, pit) proved pairwise distinct \\
+Deontic & Keritot 14a & R.\ Shimon, Sages, and R.\ Yosi proved pairwise distinct on stacked prohibitions \\
+Authority & Avodah Zarah 36a & Exact biconditional separating Rambam vs.\ Raavad on repealing decrees \\
+MetaRules & Bava Kamma 25a & \emph{Dayo} proportionality caps \emph{kal va-chomer} penalty inflation \\
+CivilLaw & Sanhedrin 17a & Unanimous capital conviction triggers acquittal (\emph{kulan mechayvin}) \\
+Shabbat & Shabbat 73a; OC 253 & 39 primary labors, domain carrying, and pre-set \emph{sha'on Shabbat} timer rules \\
+Kashrut & Chullin 104b; YD 87 & Meat-dairy waiting, 60-to-1 nullification, and Rema vs.\ Mechaber fish-dairy split \\
+Ethics/Noahide & Sanhedrin 74a; YD 305 & Saving life overrides non-cardinal sins; C-section exempt from \emph{Pidyon HaBen} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\section{Complete Empirical Census}
+\label{app:census}
+
+Table~\ref{tab:app_kernels} reports the complete breakdown of all fourteen closed Layer~2 kernels from the whole-Shas high-precision run (Stage~1 routing with gemini\_3\_flash, Stage~2 three-pass formalization with claude\_sonnet\_5\_5). Table~\ref{tab:app_tractates} reports the complete Layer~1 and Layer~2 empirical census across all 37 tractates of the Babylonian Talmud.
+
+\begin{table}[h!]
+\caption{Complete 14-kernel Layer~2 formalization summary across all 5,349 Bavli amudim (4,952 routed in-kernel, 341 Aggadah, 56 OtherHalakha; 14,856 Stage~2 readings; total API cost \$137.55 USD).}
+\label{tab:app_kernels}
+\centering\small
+\renewcommand{\arraystretch}{1.02}
+\setlength{\tabcolsep}{6pt}
+\begin{tabular}{@{}llrrrrr@{}}
+\toprule
+Kernel & Halakhic Division & Routed & Consensus & Yield & Theorems & Tractates \\
+\midrule
+Shabbat & Orach Chaim & 426 & 168 & 39.4\% & 505 & 10 \\
+Temple and Purity & Kodashim / Tohorot / Zeraim & 1,143 & 173 & 15.1\% & 488 & 22 \\
+Liability & Meta-legal (Torts) & 283 & 103 & 36.4\% & 314 & 6 \\
+Status & Meta-legal (Conditions/Vows) & 444 & 109 & 24.5\% & 307 & 24 \\
+Family Status & Even HaEzer / YD & 439 & 106 & 24.1\% & 300 & 6 \\
+Deontic & Meta-legal (Prohibitions) & 206 & 103 & 50.0\% & 298 & 20 \\
+Civil Law & Choshen Mishpat & 620 & 62 & 10.0\% & 190 & 7 \\
+Kashrut & Yoreh Deah & 217 & 60 & 27.6\% & 177 & 12 \\
+MetaRules & Meta-legal (Hermeneutics) & 263 & 52 & 19.8\% & 151 & 16 \\
+Moed & Orach Chaim & 337 & 46 & 13.6\% & 126 & 8 \\
+Berachot and Tefillah & Orach Chaim & 212 & 41 & 19.3\% & 124 & 7 \\
+Mitzvot & Normative (613 Mitzvot) & 82 & 32 & 39.0\% & 93 & 12 \\
+Authority & Meta-legal (Jurisdiction) & 224 & 25 & 11.2\% & 70 & 14 \\
+Ethics and Noahide & Yoreh Deah / Noahide & 56 & 15 & 26.8\% & 41 & 5 \\
+\midrule
+\textbf{Total (14 Kernels)} & \textbf{All 4 Turim + Meta-Legal} & \textbf{4,952} & \textbf{1,095} & \textbf{22.1\%} & \textbf{3,184} & \textbf{35 / 37} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[h!]
+\caption{Complete 37-tractate Layer~1 structural audit and Layer~2 14-kernel consensus census of the Babylonian Talmud (Sefaria William Davidson Edition). Verified and dangling refs cover all primary link classes; Teiku and Teyuvta count kernel-pinned dialectical markers.}
+\label{tab:app_tractates}
+\centering\scriptsize
+\renewcommand{\arraystretch}{0.95}
+\setlength{\tabcolsep}{4.2pt}
+\begin{tabular}{@{}llrrrrrrrrr@{}}
+\toprule
+Tractate & Seder & Amudim & Segments & Valid Refs & Dangling & Teiku & Teyuvta & Routed & Consensus & Theorems \\
+\midrule
+Berakhot & Zeraim & 125 & 2,749 & 2,014 & 3 & 3 & 10 & 102 & 31 & 95 \\
+Shabbat & Moed & 312 & 3,778 & 3,013 & 0 & 22 & 20 & 286 & 128 & 379 \\
+Eruvin & Moed & 207 & 3,646 & 1,652 & 1 & 3 & 16 & 201 & 45 & 134 \\
+Pesachim & Moed & 240 & 3,519 & 2,386 & 1 & 7 & 15 & 222 & 42 & 120 \\
+Yoma & Moed & 173 & 2,271 & 2,033 & 2 & 10 & 9 & 153 & 23 & 67 \\
+Sukkah & Moed & 110 & 1,361 & 1,204 & 1 & 3 & 13 & 106 & 25 & 71 \\
+Beitzah & Moed & 78 & 1,151 & 583 & 1 & 2 & 2 & 78 & 30 & 83 \\
+Rosh Hashanah & Moed & 67 & 1,025 & 835 & 0 & 1 & 1 & 60 & 8 & 22 \\
+Taanit & Moed & 59 & 895 & 714 & 1 & 1 & 4 & 38 & 0 & 0 \\
+Megillah & Moed & 61 & 1,213 & 1,293 & 4 & 0 & 3 & 47 & 4 & 12 \\
+Moed Katan & Moed & 55 & 1,026 & 466 & 0 & 9 & 1 & 35 & 2 & 7 \\
+Chagigah & Moed & 51 & 735 & 680 & 1 & 2 & 0 & 39 & 11 & 32 \\
+Yevamot & Nashim & 242 & 3,869 & 2,557 & 1 & 7 & 19 & 239 & 66 & 189 \\
+Ketubot & Nashim & 222 & 3,038 & 1,718 & 2 & 13 & 16 & 215 & 40 & 111 \\
+Nedarim & Nashim & 180 & 1,509 & 921 & 0 & 0 & 13 & 152 & 27 & 76 \\
+Nazir & Nashim & 129 & 1,299 & 898 & 2 & 8 & 4 & 119 & 23 & 63 \\
+Sotah & Nashim & 96 & 1,635 & 1,735 & 3 & 9 & 3 & 70 & 5 & 15 \\
+Gittin & Nashim & 178 & 2,992 & 1,461 & 1 & 9 & 9 & 167 & 58 & 166 \\
+Kiddushin & Nashim & 162 & 2,406 & 2,109 & 3 & 8 & 11 & 158 & 56 & 163 \\
+Bava Kamma & Nezikin & 236 & 4,314 & 2,101 & 2 & 24 & 14 & 235 & 92 & 281 \\
+Bava Metzia & Nezikin & 235 & 3,660 & 1,797 & 2 & 13 & 19 & 225 & 46 & 143 \\
+Bava Batra & Nezikin & 350 & 3,804 & 2,047 & 0 & 26 & 11 & 334 & 22 & 62 \\
+Sanhedrin & Nezikin & 224 & 4,171 & 3,803 & 7 & 5 & 4 & 168 & 25 & 71 \\
+Makkot & Nezikin & 46 & 709 & 881 & 1 & 2 & 0 & 44 & 4 & 11 \\
+Shevuot & Nezikin & 96 & 1,555 & 1,201 & 0 & 10 & 5 & 93 & 11 & 32 \\
+Avodah Zarah & Nezikin & 150 & 2,131 & 1,232 & 4 & 9 & 6 & 127 & 25 & 72 \\
+Horayot & Nezikin & 25 & 451 & 402 & 1 & 5 & 1 & 24 & 0 & 0 \\
+Zevachim & Kodashim & 238 & 3,817 & 2,900 & 4 & 17 & 8 & 237 & 72 & 208 \\
+Menachot & Kodashim & 217 & 3,783 & 2,808 & 0 & 28 & 8 & 213 & 35 & 94 \\
+Chullin & Kodashim & 281 & 4,393 & 2,480 & 1 & 29 & 8 & 274 & 75 & 223 \\
+Bekhorot & Kodashim & 119 & 1,957 & 1,267 & 0 & 4 & 11 & 118 & 9 & 25 \\
+Arakhin & Kodashim & 65 & 1,183 & 916 & 2 & 6 & 1 & 62 & 6 & 16 \\
+Temurah & Kodashim & 65 & 1,150 & 845 & 0 & 13 & 26 & 64 & 6 & 16 \\
+Keritot & Kodashim & 54 & 1,211 & 860 & 0 & 0 & 3 & 53 & 8 & 26 \\
+Meilah & Kodashim & 41 & 515 & 319 & 0 & 1 & 1 & 40 & 15 & 43 \\
+Tamid & Kodashim & 17 & 207 & 193 & 0 & 0 & 0 & 15 & 1 & 3 \\
+Niddah & Tahorot & 143 & 2,665 & 1,224 & 1 & 9 & 13 & 139 & 19 & 53 \\
+\midrule
+\textbf{Total (37 Tractates)} & \textbf{All 6 Sedarim} & \textbf{5,349} & \textbf{81,793} & \textbf{55,548} & \textbf{52} & \textbf{318} & \textbf{308} & \textbf{4,952} & \textbf{1,095} & \textbf{3,184} \\
+\bottomrule
+\end{tabular}
+\end{table}

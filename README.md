@@ -1,5 +1,7 @@
 # lean-talmud
 
+**Author:** [Bernard Aceituno](https://github.com/baceituno)
+
 The entire Babylonian Talmud (all 37 tractates, 5,349 amudim, 81,793 segments) formalized in Lean 4, alongside the complete canonical indices of the Mishnah (63 tractates) and Tanakh (39 books), so that a proof checker can verify structural completeness, cross-reference integrity, dialectical structure, and formal halakhic reasoning directly in its kernel.
 
 Inspired by [lexifina/lean-us-law](https://github.com/lexifina/lean-us-law) and its [Godel](https://github.com/lexifina/lean-us-law/tree/main/Godel) formalization.
@@ -23,7 +25,7 @@ Every theorem in this repository compiles under Lean 4.36.0 (`decide +kernel` or
 | Closed Layer 2 semantic kernels | 14 | `Talmud/Semantics/` |
 | Routed into the 14 formal kernels (out of 5,349 amudim) | 4,952 (92.6%) | `data/layer2/routing_v2.jsonl` |
 | Whole-Shas Layer 2 consensus amudim / theorems (35 tractates) | 1,095 / 3,184 | `Talmud/Semantics/Corpus/All.lean` |
-| Total Lean 4 files / kernel-verified theorems | 216 / 3,958 | `Talmud.lean` |
+| Total Lean 4 files / kernel-verified theorems | 216 / 3,977 | `Talmud.lean` |
 
 Full tractate-by-tractate tables are in [REPORT.md](REPORT.md) (Layer 1), [CALIBRATION.md](CALIBRATION.md) (Stage 2 calibration), and [LAYER2_REPORT.md](LAYER2_REPORT.md) (whole-Shas Layer 2 formalization), with machine-readable outputs in [data/](data/).
 
@@ -106,3 +108,9 @@ python3 tools/emit_layer2_lean.py
 - Primary texts, subdivision shapes, and canonical cross-references come from [Sefaria](https://www.sefaria.org) (William Davidson Edition - Vocalized Aramaic, CC-BY-NC / open API).
 - Layer 1 proofs verify structural consistency, coordinate bounds, cross-reference resolution, and valid placement of dialectical markers and faults against Sefaria's canonical edition. They do not claim to settle textual variants between manuscripts (such as Munich 95 vs. Vilna).
 - Layer 2 semantic theorems prove exact consequences of the explicit formal models in `Talmud/Semantics/`. Competing halakhic opinions are modeled as parameters so that divergence between authorities is checked rather than hidden.
+
+## Explorer Web App and Research Paper
+
+- **Web Explorer (`web/`):** Static Vercel-ready dashboard (`vercel.json` included) covering the Overview, 63-tractate Atlas, 3,184-theorem Layer 2 Explorer, and client-side corpus search fallback when hosted statically (for live Lean 4.36.0 statement execution, point `api/verify` at the backend server). To deploy on Vercel, import this repository and set the Root Directory to `web`.
+- **ICML Paper (`paper/`):** Complete ICML 2026 LaTeX source (`main.tex`, `framework.tex`, `experiments.tex`, `appendix.tex`, `references.bib`, `generate_figures.py`, vector figures) and compiled PDF (`paper/Formalizing_the_Babylonian_Talmud_ICML.pdf`).
+

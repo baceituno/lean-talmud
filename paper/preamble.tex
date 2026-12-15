@@ -1,0 +1,56 @@
+\documentclass{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{multirow}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,backgrounds}
+\usepackage[hyperfootnotes=false]{hyperref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage[preprint]{icml2026}
+\makeatletter
+\renewcommand{\ICML@preprint}{Preprint.}
+\makeatother
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\definecolor{accent}{HTML}{175C69}
+\definecolor{terracotta}{HTML}{C8523B}
+\definecolor{slate}{HTML}{4A5568}
+\hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
+  pdftitle={Formalizing the Babylonian Talmud: Two-Layer Kernel Verification and Multi-Pass Consensus Across an Entire Legal Corpus},
+  pdfauthor={Bernardo Aceituno},
+  pdfsubject={Formal Verification, Computational Law, Lean 4, Babylonian Talmud}}
+\urlstyle{same}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}{Corollary}
+\newtheorem{proposition}{Proposition}
+\newcommand{\K}{\mathcal{K}}
+\newcommand{\C}{\mathcal{C}}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\Prob}{\mathbb{P}}
+\newcommand{\minihead}[1]{\par\noindent\textbf{#1}\enspace}
+\setlength{\dbltextfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\icmltitlerunning{Formalizing the Babylonian Talmud in Lean 4}
+\begin{document}
+\twocolumn[
+  \icmltitle{Formalizing the Babylonian Talmud: Two-Layer Kernel Verification\\and Multi-Pass Consensus Across an Entire Legal Corpus}
+  \begin{icmlauthorlist}
+    \icmlauthor{Bernardo Aceituno}{affil}
+  \end{icmlauthorlist}
+  \icmlaffiliation{affil}{Independent Researcher, Cambridge, MA, USA}
+  \icmlcorrespondingauthor{Bernardo Aceituno}{aceituno@mit.edu}
+  \icmlkeywords{Formal Verification, Lean 4, Computational Law, Autoformalization, Babylonian Talmud, Halakha}
+  \vskip 0.3in
+]
+\printAffiliationsAndNotice{}

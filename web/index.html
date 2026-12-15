@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="author" content="Bernard Aceituno" />
+  <meta name="description" content="Whole-Talmud 14-Kernel Lean 4 Formalization and Live Halakhic Statement Checker by Bernard Aceituno." />
+  <title>lean-talmud Explorer | By Bernard Aceituno</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c4b82'/%3E%3Ctext x='16' y='22' text-anchor='middle' font-family='monospace' font-weight='700' font-size='16' fill='%23fdfbf7'%3E%E2%8A%A2%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://api.fontshare.com" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@400;500;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./base.css" />
+  <link rel="stylesheet" href="./style.css" />
+  <script>
+    window.__API_BASE__ = '__PORT_8000__';
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+  <script src="./data.js" defer></script>
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <a href="#main-content" class="sr-only">Skip to main content</a>
+
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand-group">
+        <h1 class="brand-title">lean-talmud</h1>
+        <span class="brand-meta">
+          <span class="verified-dot" aria-hidden="true"></span>
+          <span class="num" id="brand-meta-text">Lean 4.36.0 &middot; 14 kernels &middot; 0 sorry</span>
+        </span>
+      </div>
+
+      <nav class="nav-tabs" role="tablist" aria-label="Dashboard views">
+        <button id="tab-overview" class="nav-tab" role="tab" aria-selected="true" aria-controls="panel-overview" data-view="overview">
+          Overview
+        </button>
+        <button id="tab-atlas" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-atlas" data-view="atlas">
+          Atlas <span class="tab-count">63</span>
+        </button>
+        <button id="tab-theorems" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-theorems" data-view="theorems">
+          Theorems <span class="tab-count" id="nav-thm-count">0</span>
+        </button>
+        <button id="tab-checker" class="nav-tab nav-tab--checker" role="tab" aria-selected="false" aria-controls="panel-checker" data-view="checker">
+          Checker <span class="tab-live-dot" aria-hidden="true"></span>
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <a class="repo-link" href="https://github.com/baceituno" target="_blank" rel="noopener noreferrer">
+          By Bernard Aceituno
+        </a>
+        <a class="repo-link" href="https://github.com/baceituno/lean-talmud" target="_blank" rel="noopener noreferrer">
+          GitHub Repo
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="app-main">
+    <!-- VIEW 1: OVERVIEW -->
+    <section id="panel-overview" class="view-panel active" role="tabpanel" aria-labelledby="tab-overview">
+      <div class="section-head">
+        <h2 class="section-title">Whole-Talmud Formalization Census</h2>
+        <p class="section-sub">William Davidson Bavli corpus verified across 14 closed Lean 4.36.0 halakhic kernels with zero custom axioms</p>
+      </div>
+
+      <div class="kpi-grid" id="kpi-strip"></div>
+
+      <div class="section-head">
+        <h2 class="section-title">14 Layer 2 Semantic Kernels</h2>
+        <p class="section-sub">Click any kernel to inspect its compiled Lean 4 theorems and verbatim Gemara quotes</p>
+      </div>
+      <div class="kernel-grid" id="kernel-strip"></div>
+
+      <div class="grid-12">
+        <article class="card">
+          <div class="card-header">
+            <h3 class="card-title">Whole-Shas Routing &amp; Consensus Funnel (5,349 Amudim)</h3>
+            <span class="card-note">14 kernels cover 92.6% of Bavli &middot; 3 independent readings per amud</span>
+          </div>
+          <div class="chart-wrap chart-wrap--funnel">
+            <canvas id="chart-routing"></canvas>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-header">
+            <h3 class="card-title">Dialectical Roles in Compiled Theorems</h3>
+            <span class="card-note" id="roles-chart-note">Layer 2 consensus theorems across Bavli</span>
+          </div>
+          <div class="chart-wrap chart-wrap--funnel">
+            <canvas id="chart-roles"></canvas>
+          </div>
+        </article>
+      </div>
+
+      <div class="section-head">
+        <h2 class="section-title">Key Empirical Outcomes</h2>
+        <p class="section-sub">Direct conclusions derived from the 14-kernel whole-Shas formalization and strict consensus filter</p>
+      </div>
+
+      <div class="findings-grid" id="findings-grid"></div>
+    </section>
+
+    <!-- VIEW 2: FULL SHAS ATLAS (63 TRACTATES: 37 BAVLI + 26 MISHNAH-ONLY) -->
+    <section id="panel-atlas" class="view-panel" role="tabpanel" aria-labelledby="tab-atlas">
+      <div class="section-head">
+        <h2 class="section-title">Full Shas Corpus Atlas (63 Tractates)</h2>
+        <p class="section-sub">All 37 Bavli Gemara tractates plus all 26 Mishnah-only tractates indexed in Lean 4 (4,192 mishnayot). Click any Bavli row to inspect its verified proofs.</p>
+      </div>
+
+      <div class="filter-bar">
+        <div class="pill-group" id="scope-pills" role="group" aria-label="Filter by corpus scope"></div>
+        <div class="pill-group" id="seder-pills" role="group" aria-label="Filter by Seder"></div>
+        <input id="atlas-search" class="search-input" type="search" placeholder="Filter any of the 63 tractates by English or Hebrew name..." aria-label="Filter tractates" />
+      </div>
+
+      <article class="card" style="margin-bottom: var(--space-5);">
+        <div class="card-header">
+          <h3 class="card-title" id="atlas-chart-title">Compiled Layer 2 Theorems Across All 37 Bavli Tractates</h3>
+          <span class="card-note">Stacked by 14 formal kernels &middot; Updates with Seder filter &middot; Click any bar to open theorems</span>
+        </div>
+        <div class="chart-wrap chart-wrap--tall">
+          <canvas id="chart-tractates"></canvas>
+        </div>
+      </article>
+
+      <div class="table-shell">
+        <table class="data-table" id="atlas-table">
+          <thead>
+            <tr>
+              <th><button class="sort-btn" data-sort="order">#</button></th>
+              <th><button class="sort-btn" data-sort="title">Tractate</button></th>
+              <th><button class="sort-btn" data-sort="seder">Seder</button></th>
+              <th class="num-col"><button class="sort-btn" data-sort="mishnayot">Mishnayot</button></th>
+              <th class="num-col"><button class="sort-btn" data-sort="amudim">Amudim</button></th>
+              <th class="num-col"><button class="sort-btn" data-sort="teiku">Teiku</button></th>
+              <th class="num-col"><button class="sort-btn" data-sort="teyuvta">Teyuvta</button></th>
+              <th class="num-col"><button class="sort-btn" data-sort="aggPct">Aggadah %</button></th>
+              <th class="num-col">Composition</th>
+              <th class="num-col"><button class="sort-btn" data-sort="consensusAmudim">Consensus</button></th>
+              <th class="num-col"><button class="sort-btn" data-sort="theorems" data-active="true">Theorems</button></th>
+            </tr>
+          </thead>
+          <tbody id="atlas-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- VIEW 3: THEOREM EXPLORER -->
+    <section id="panel-theorems" class="view-panel" role="tabpanel" aria-labelledby="tab-theorems">
+      <div class="section-head">
+        <h2 class="section-title">Lean 4 Theorem Explorer</h2>
+        <p class="section-sub" id="theorems-sub">Search across all kernel-checked Layer 2 theorems, Sefaria citations, and verbatim Hebrew/Aramaic quotes</p>
+      </div>
+
+      <div class="filter-bar">
+        <input id="thm-search" class="search-input" type="search" placeholder="Search Lean code, theorem name, ref (e.g. Shabbat 2a), or Hebrew quote..." aria-label="Search theorems" />
+
+        <select id="thm-kernel" class="select-control" aria-label="Filter by kernel">
+          <option value="ALL">All 14 Kernels</option>
+        </select>
+
+        <select id="thm-tractate" class="select-control" aria-label="Filter by tractate">
+          <option value="ALL">All 37 Bavli Tractates</option>
+        </select>
+
+        <select id="thm-role" class="select-control" aria-label="Filter by dialectical role">
+          <option value="ALL">All Roles</option>
+        </select>
+
+        <select id="thm-votes" class="select-control" aria-label="Filter by consensus tier">
+          <option value="ALL">All Consensus</option>
+          <option value="3">3/3 Unanimous</option>
+          <option value="2">2/3 Majority</option>
+          <option value="exact">Exact Multi-Reading Match</option>
+        </select>
+
+        <label class="checkbox-pill">
+          <input id="thm-universal" type="checkbox" />
+          <span>&forall; Universal only</span>
+        </label>
+
+        <button id="thm-reset" class="reset-btn" type="button">Reset</button>
+      </div>
+
+      <div class="explorer-status">
+        <span id="thm-result-summary" class="num"></span>
+        <span id="thm-page-summary" class="num"></span>
+      </div>
+
+      <div id="thm-list" class="theorem-list"></div>
+
+      <div class="pagination-bar" id="thm-pagination">
+        <button id="thm-prev" class="page-btn" type="button">&larr; Previous</button>
+        <span id="thm-page-indicator" class="num"></span>
+        <button id="thm-next" class="page-btn" type="button">Next &rarr;</button>
+      </div>
+    </section>
+
+    <!-- VIEW 4: LIVE STATEMENT CHECKER -->
+    <section id="panel-checker" class="view-panel" role="tabpanel" aria-labelledby="tab-checker">
+      <div class="section-head">
+        <h2 class="section-title">Live Halakhic Statement Checker</h2>
+        <p class="section-sub" id="checker-sub">Check any halakhic question across all four parts of Shulchan Aruch and Mishneh Torah: 14 pre-compiled closed Lean 4.36.0 kernels, on-demand dynamic Lean 4 rule models, and full-text lookup across 81,793 Bavli segments</p>
+      </div>
+
+      <article class="card checker-card">
+        <div class="checker-toolbar">
+          <div class="mode-switch" role="group" aria-label="Checker input mode">
+            <button id="mode-natural" class="mode-btn" type="button" aria-pressed="true" data-mode="natural">
+              Natural Language
+            </button>
+            <button id="mode-lean" class="mode-btn" type="button" aria-pressed="false" data-mode="lean">
+              Direct Lean 4
+            </button>
+          </div>
+
+          <div id="checker-kernel-wrap" class="checker-kernel-wrap" hidden>
+            <label for="checker-kernel" class="checker-kernel-label">Kernel:</label>
+            <select id="checker-kernel" class="select-control"></select>
+          </div>
+
+          <span class="checker-badge num" id="checker-backend-status">Lean 4.36.0 &middot; 14 Kernels Live</span>
+        </div>
+
+        <form id="checker-form" class="checker-form">
+          <label for="checker-input" class="sr-only">Enter a halakhic statement, question, or Lean 4 proposition</label>
+          <textarea
+            id="checker-input"
+            class="checker-textarea"
+            rows="3"
+            placeholder="Ask any halakhic question or state a claim (e.g., Is plain water kosher? Can you carry on Shabbat from a private to a public domain?)"
+          ></textarea>
+
+          <div class="checker-submit-row">
+            <span class="checker-hint" id="checker-hint">
+              Translates into Lean 4 across 14 kernels and tests both P and &not;P with <code>decide +kernel</code> (0 sorry)
+            </span>
+            <button id="checker-submit" class="primary-btn" type="submit">
+              Check Statement
+            </button>
+          </div>
+        </form>
+
+        <div class="example-strip">
+          <span class="example-label">Try an example:</span>
+          <div class="example-chips" id="checker-examples"></div>
+        </div>
+      </article>
+
+      <div id="checker-loading" class="checker-loading" hidden role="status" aria-live="polite">
+        <span class="spinner" aria-hidden="true"></span>
+        <span id="checker-loading-text">Translating statement and running Lean 4.36.0 kernel check...</span>
+      </div>
+
+      <div id="checker-error" class="checker-error" hidden role="alert"></div>
+
+      <div id="checker-result" class="checker-result" hidden></div>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>Created by <a href="https://github.com/baceituno" target="_blank" rel="noopener noreferrer">Bernard Aceituno</a> &middot; <span id="footer-stats">Source corpus: William Davidson Talmud (Sefaria) &middot; Verified under Lean 4.36.0 (14 kernels, 0 sorry)</span></span>
+    <span>Repository: <a href="https://github.com/baceituno/lean-talmud" target="_blank" rel="noopener noreferrer">https://github.com/baceituno/lean-talmud</a></span>
+  </footer>
+</body>
+</html>
