@@ -107,4 +107,85 @@ def evaluateLifneiIver (actIsForbiddenToRecipient : Bool) (recipientCanObtainInd
   else
     .prohibitedTorahLifneiIver
 
+/-- Honoring parents (`Kibbud Av va'Em`, Leviticus 19:3, Bava Metzia 32a, SA YD 240:15):
+One must obey a parent EXCEPT when the parent commands violating a Torah commandment. -/
+def mustObeyParentCommand (commandViolatesTorahLaw : Bool) : Bool :=
+  !commandViolatesTorahLaw
+
+/-- Charity (`Tzedakah` & `Ma'aser Kesafim`, Ketubot 50a, SA YD 249:1):
+10% is standard (`ma'aser`), up to 20% is optimal (`chomesh`), and giving >20% is generally discouraged (`al yevazbez yoter mechomesh`) unless for immediate life-saving. -/
+inductive TzedakahAssessment where
+  | belowMaaser
+  | standardMaaser      -- 10% to 19%
+  | optimalChomesh      -- 20%
+  | excessiveAbove20Pct -- >20% (discouraged lest one become dependent, except pikuach nefesh)
+  deriving DecidableEq, Repr, Inhabited
+
+def evaluateTzedakahPercent (percentOfNetIncome : Nat) (isPikuachNefeshEmergency : Bool) : TzedakahAssessment :=
+  if percentOfNetIncome < 10 then
+    .belowMaaser
+  else if percentOfNetIncome < 20 then
+    .standardMaaser
+  else if percentOfNetIncome == 20 || isPikuachNefeshEmergency then
+    .optimalChomesh
+  else
+    .excessiveAbove20Pct
+
+/-- Mourning (`Avelut`, Moed Katan 19a–20b, SA YD 374, 399):
+Mandatory for the 7 close relatives (parent, spouse, child, sibling).
+Shiva = 7 days; Shloshim = 30 days; Parent = 12 months. A major pilgrimage festival cancels remaining Shiva once begun. -/
+inductive DeceasedRelative where
+  | fatherOrMother
+  | spouseChildOrSibling
+  | otherRelative
+  deriving DecidableEq, Repr, Inhabited
+
+def requiredMourningDays (rel : DeceasedRelative) : Nat :=
+  match rel with
+  | .fatherOrMother => 365
+  | .spouseChildOrSibling => 30
+  | .otherRelative => 0
+
+def shivaCancelledByFestival (shivaAlreadyStartedBeforeFestival : Bool) (isMajorFestival : Bool) : Bool :=
+  shivaAlreadyStartedBeforeFestival && isMajorFestival
+
+/-- Forbidden fiber mixture (`Sha'atnez`, Deuteronomy 22:11, Kilayim 9:1, SA YD 298):
+ONLY sheep wool combined with linen (flax) is prohibited as Sha'atnez. -/
+inductive FabricFiber where
+  | sheepWool
+  | linenFlax
+  | cotton
+  | silk
+  | synthetic
+  deriving DecidableEq, Repr, Inhabited
+
+def isShatnez (f1 f2 : FabricFiber) : Bool :=
+  (f1 == .sheepWool && f2 == .linenFlax) || (f1 == .linenFlax && f2 == .sheepWool)
+
+/-- Halakhic conversion (`Geirut`, Yevamot 47a–b, SA YD 268):
+Requires sincere acceptance of mitzvot (`kabbalat mitzvot`), circumcision (`milah`) if male, immersion (`tevilah`) in a valid mikveh, before a Beit Din of 3 qualified judges. -/
+structure ConversionCase where
+  acceptedMitzvot : Bool
+  isMale : Bool
+  hadCircumcisionOrHatafatDam : Bool
+  immersedInValidMikveh : Bool
+  beitDinCount : Nat
+  deriving DecidableEq, Repr, Inhabited
+
+def conversionValid (c : ConversionCase) : Bool :=
+  c.acceptedMitzvot &&
+  ((!c.isMale) || c.hadCircumcisionOrHatafatDam) &&
+  c.immersedInValidMikveh &&
+  c.beitDinCount >= 3
+
+/-- Wasteful destruction (`Bal Tashchit`, Deuteronomy 20:19, Bava Kamma 91b, Shabbat 129a):
+Permitted ONLY when serving a constructive human medical, economic, or greater benefit. -/
+def destructionPermittedUnderBalTashchit (forConstructiveHumanNeed : Bool) : Bool :=
+  forConstructiveHumanNeed
+
+/-- Animal cruelty (`Tza'ar Ba'alei Chaim`, Bava Metzia 32b, Rema EH 5:14):
+Permitted ONLY for genuine human medical or legitimate livelihood need. -/
+def animalDiscomfortPermitted (forHumanMedicalOrLivelihoodNeed : Bool) : Bool :=
+  forHumanMedicalOrLivelihoodNeed
+
 end Talmud.Semantics.EthicsAndNoahide

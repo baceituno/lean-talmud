@@ -139,4 +139,61 @@ def transmitTumah (src : TumahLevel) (target : PurityTarget) : TumahLevel :=
     | .shlishi => .revii
     | _ => .tahor
 
+/-- Dough tithe (`Challah`, Numbers 15:20, Challah 1:1–2:6, Pesachim 48a, SA YD 324):
+Applies to the 5 grain species (wheat, barley, spelt, oats, rye) owned by a Jew.
+Minimum ~1,200g flour requires separation without blessing; >= ~1,666g flour requires separation with blessing. -/
+inductive ChallahVerdict where
+  | exempt
+  | separateWithoutBlessing
+  | separateWithBlessing
+  deriving DecidableEq, Repr, Inhabited
+
+def evaluateChallah (isFiveGrainSpecies : Bool) (ownedByJew : Bool) (flourGrams : Nat) : ChallahVerdict :=
+  if !isFiveGrainSpecies || !ownedByJew || flourGrams < 1200 then
+    .exempt
+  else if flourGrams < 1666 then
+    .separateWithoutBlessing
+  else
+    .separateWithBlessing
+
+/-- Sabbatical agricultural year (`Shemittah`, Leviticus 25, Shevi'it 1–9, Rosh Hashanah 9a):
+Applies in the Land of Israel in the 7th year; plowing/planting/pruning/harvesting prohibited, while preventive maintenance (`okmei ilana`) and `Otzar Beit Din` distribution are permitted. -/
+inductive ShemittahAct where
+  | plowingOrPlanting
+  | commercialHarvesting
+  | preventiveTreePreservation
+  | otzarBeitDinDistribution
+  deriving DecidableEq, Repr, Inhabited
+
+def shemittahActPermitted (inLandOfIsrael : Bool) (isSeventhYear : Bool) (act : ShemittahAct) : Bool :=
+  if !inLandOfIsrael || !isSeventhYear then
+    true
+  else
+    match act with
+    | .plowingOrPlanting | .commercialHarvesting => false
+    | .preventiveTreePreservation | .otzarBeitDinDistribution => true
+
+/-- Vow and oath annulment (`Hatarat Nedarim`, Nedarim 21b, 78a, SA YD 228):
+Requires either 1 expert sage (`yachid mumcheh`) OR 3 knowledgeable laymen, PLUS valid grounds (`petach` or genuine regret `charatah`). -/
+def vowAnnulmentValid (hasExpertSage : Bool) (laymenPanelCount : Nat) (hasPetachOrCharatah : Bool) : Bool :=
+  hasPetachOrCharatah && (hasExpertSage || laymenPanelCount >= 3)
+
+/-- Corpse impurity purification (`Parah Adumah`, Numbers 19, Nazir 54b):
+Requires sprinkling with Red Heifer ashes on Day 3 and Day 7, mikveh immersion, and nightfall. -/
+def corpseImpurityPurified (sprinkledDay3 : Bool) (sprinkledDay7 : Bool) (immersedInMikveh : Bool) (nightfallPassed : Bool) : Bool :=
+  sprinkledDay3 && sprinkledDay7 && immersedInMikveh && nightfallPassed
+
+/-- Agricultural forbidden mixtures (`Kilayim`, Leviticus 19:19, Kiddushin 39a, SA YD 295–297). -/
+inductive KilayimType where
+  | kilEiZeraimSeeds     -- Prohibited in Land of Israel
+  | kilEiHaKeremVineyard -- Prohibited in Israel (Torah) & Diaspora (Rabbinic)
+  | kilEiBehemahAnimals  -- Crossbreeding prohibited everywhere (Torah)
+  deriving DecidableEq, Repr, Inhabited
+
+def kilayimPermitted (k : KilayimType) (inLandOfIsrael : Bool) : Bool :=
+  match k with
+  | .kilEiZeraimSeeds => !inLandOfIsrael
+  | .kilEiHaKeremVineyard => false
+  | .kilEiBehemahAnimals => false
+
 end Talmud.Semantics.TempleAndPurity

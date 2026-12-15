@@ -116,4 +116,57 @@ def mikvehValid (m : MikvehCase) : Bool :=
   m.freeOfChatzitzah &&
   m.completeImmersion
 
+/-- Niddah / Zavah purification process (Niddah 66a, SA YD 183, 196):
+Minimum wait days (5 Ashkenazi / 4 Sephardi) + `hefsek taharah` + 7 spotless clean days (`shiva neki'im`) + valid mikveh immersion. -/
+structure NiddahPurificationCase where
+  minimumWaitDaysCompleted : Bool
+  hefsekTaharahClean : Bool
+  cleanDaysCount : Nat          -- Requires 7 (`shiva neki'im`)
+  mikvehImmersionValid : Bool
+  deriving DecidableEq, Repr, Inhabited
+
+def niddahPurificationComplete (n : NiddahPurificationCase) : Bool :=
+  n.minimumWaitDaysCompleted &&
+  n.hefsekTaharahClean &&
+  n.cleanDaysCount >= 7 &&
+  n.mikvehImmersionValid
+
+/-- Seclusion (`Yichud`, Kiddushin 80b–81a, SA EH 22):
+1 man + 1 non-spouse/non-immediate-relative woman is prohibited unless door is open to public (`petach patuach`),
+her husband is in town (`ba'alah ba'ir`, with standard conditions), or proper chaperones are present. -/
+def yichudPermitted
+    (areSpousesOrCloseBloodRelatives : Bool)
+    (doorOpenToPublicStreet : Bool)
+    (husbandInTownWithAccess : Bool)
+    (properChaperonesPresent : Bool) : Bool :=
+  areSpousesOrCloseBloodRelatives ||
+  doorOpenToPublicStreet ||
+  husbandInTownWithAccess ||
+  properChaperonesPresent
+
+/-- Biblical Ketubah obligations of a husband (Exodus 21:10, Ketubot 47b–48a, SA EH 69):
+Food (`she'er`), clothing (`kesut`), and marital intimacy (`onah`). -/
+inductive MaritalObligation where
+  | sheErFood
+  | kesutClothing
+  | onahIntimacy
+  | ketubahPayment
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Whether a husband can stipulate away a marital obligation at marriage (Ketubot 56a, SA EH 69:6):
+Monetary obligations (`she'er`, `kesut`) may be waived by stipulation; bodily intimacy (`onah`) cannot. -/
+def canStipulateAwayObligation (ob : MaritalObligation) : Bool :=
+  match ob with
+  | .sheErFood | .kesutClothing => true
+  | .onahIntimacy | .ketubahPayment => false
+
+/-- Agunah testimony leniency (Yevamot 88a, SA EH 17:3): a single credible witness suffices to testify to a husband's death. -/
+def agunahTestimonySufficient (credibleWitnessCount : Nat) : Bool :=
+  credibleWitnessCount >= 1
+
+/-- Mamzerut rule (Kiddushin 66b, SA EH 4:13):
+Applies ONLY to children of biblically forbidden unions (`arayot` carrying karet/death, e.g. married woman's adultery or incest), NOT children of unmarried parents. -/
+def childIsMamzer (unionIsKaretOrCapitalArayot : Bool) (eitherParentIsMamzer : Bool) : Bool :=
+  unionIsKaretOrCapitalArayot || eitherParentIsMamzer
+
 end Talmud.Semantics.FamilyStatus

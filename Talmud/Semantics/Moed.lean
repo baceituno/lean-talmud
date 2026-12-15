@@ -138,4 +138,72 @@ def chanukahLights (s : YomTovShitta) (night : Nat) : Nat :=
     | .beitHillel => night
     | .beitShammai => 9 - night
 
+/-- Four Species (`Arba Minim`) validity on Sukkot (Sukkah 29b–41b, SA OC 645–658).
+Ownership (`lachem`) is required on Day 1; borrowed species are valid on Days 2–7. -/
+structure ArbaMinimCase where
+  hasOneLulav : Bool
+  hasOneEtrog : Bool
+  hadassimCount : Nat          -- Minimum 3
+  aravotCount : Nat            -- Minimum 2
+  ownedByUser : Bool           -- Required on Day 1 (`lachem`)
+  isFirstDay : Bool
+  freeOfDisqualifyingBlemish : Bool
+  deriving DecidableEq, Repr, Inhabited
+
+def arbaMinimValid (a : ArbaMinimCase) : Bool :=
+  a.hasOneLulav &&
+  a.hasOneEtrog &&
+  a.hadassimCount >= 3 &&
+  a.aravotCount >= 2 &&
+  a.freeOfDisqualifyingBlemish &&
+  ((!a.isFirstDay) || a.ownedByUser)
+
+/-- Shofar validity on Rosh Hashanah (Rosh Hashanah 26a–29b, SA OC 586–588). -/
+def shofarPermittedAndValid
+    (isKosherAnimalHorn : Bool)
+    (isCowOrOxHorn : Bool)
+    (isFreeOfDisqualifyingCrack : Bool)
+    (isShabbatOutsideTemple : Bool) : Bool :=
+  isKosherAnimalHorn && (!isCowOrOxHorn) && isFreeOfDisqualifyingCrack && (!isShabbatOutsideTemple)
+
+/-- Megillat Esther reading day (Megillah 2a, SA OC 688): 15th Adar for cities walled since Joshua (Shushan Purim), 14th Adar elsewhere. -/
+def megillahReadingAdarDay (walledSinceJoshua : Bool) : Nat :=
+  if walledSinceJoshua then 15 else 14
+
+/-- Chol HaMoed permitted work criteria (Moed Katan 2a–13b, SA OC 530–544). -/
+inductive CholHaMoedReason where
+  | davarHaAved       -- Preventing irreparable financial loss
+  | tzorechHaMoed     -- Festival food or physical need
+  | tzorcheiRabbim    -- Public communal need
+  | poelEinLoMaYochal -- Impoverished worker needing food for the festival
+  | ordinaryCommerce
+  deriving DecidableEq, Repr, Inhabited
+
+def cholHaMoedWorkPermitted (reason : CholHaMoedReason) (deliberatelyDelayedToMoed : Bool) : Bool :=
+  match reason with
+  | .ordinaryCommerce => false
+  | .davarHaAved => !deliberatelyDelayedToMoed
+  | .tzorechHaMoed | .tzorcheiRabbim | .poelEinLoMaYochal => true
+
+/-- Fast day obligations (Pesachim 54b, Ta'anit 30a, SA OC 550, 554, 618). -/
+inductive FastDayType where
+  | yomKippur
+  | tishaBAv
+  | minorFast  -- Tzom Gedaliah, 10 Tevet, Ta'anit Esther, 17 Tammuz
+  deriving DecidableEq, Repr, Inhabited
+
+def mustFast (fast : FastDayType) (pikuachNefesh : Bool) (isPregnantOrNursing : Bool) (isNonLifeThreateningIll : Bool) : Bool :=
+  if pikuachNefesh then
+    false
+  else
+    match fast with
+    | .yomKippur => true
+    | .tishaBAv => !isNonLifeThreateningIll
+    | .minorFast => (!isPregnantOrNursing) && (!isNonLifeThreateningIll)
+
+/-- Sefirat HaOmer continuous counting rule (Menachot 65b, SA OC 489:8):
+Missing a complete day (night + following day) forfeits the blessing on remaining nights, though counting continues without a blessing. -/
+def canContinueOmerWithBlessing (missedFullDay : Bool) : Bool :=
+  !missedFullDay
+
 end Talmud.Semantics.Moed

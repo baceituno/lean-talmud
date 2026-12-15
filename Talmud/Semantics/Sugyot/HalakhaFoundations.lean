@@ -142,4 +142,83 @@ theorem private_coercion_shabbat_and_kashrut_must_live :
     Talmud.Semantics.EthicsAndNoahide.evaluatePikuachNefesh .eatingNonKosher ⟨false, false, true⟩ = .violateAndLive := by
   decide +kernel
 
+-- 10. Everyday Practical Halakha — All 4 Turim (SA OC / YD / EH / CM)
+theorem utensil_ben_yomo_hot_meat_pot_prohibits_dairy_food :
+    Talmud.Semantics.Kashrut.evaluateUtensilTransfer
+      ⟨.ashkenaziRema, .metal, .meat, .dairy, true, .kliRishon, false, false, false, false, false⟩ =
+      .forbidden := by
+  decide +kernel
+
+theorem utensil_aino_ben_yomo_non_sharp_food_permitted_bediavad :
+    Talmud.Semantics.Kashrut.evaluateUtensilTransfer
+      ⟨.ashkenaziRema, .metal, .meat, .dairy, false, .kliRishon, false, false, false, false, false⟩ =
+      .permittedBediavad := by
+  decide +kernel
+
+theorem earthenware_cannot_be_kashered_metal_boiled_needs_hagalah :
+    Talmud.Semantics.Kashrut.kasheringMethodOf .ashkenaziRema .earthenware .kliRishon = .cannotBeKashered ∧
+    Talmud.Semantics.Kashrut.kasheringMethodOf .ashkenaziRema .metal .kliRishon = .hagalahBoilingSubmersion ∧
+    Talmud.Semantics.Kashrut.kasheringMethodOf .sephardiMechaber .glass .kliRishon = .coldRinse := by
+  decide +kernel
+
+theorem tevilat_keilim_metal_requires_blessing_wood_exempt :
+    Talmud.Semantics.Kashrut.tevilatKeilimRequirement .metal = .requiredTorahWithBracha ∧
+    Talmud.Semantics.Kashrut.tevilatKeilimRequirement .wood = .exempt := by
+  decide +kernel
+
+theorem meat_to_milk_waiting_customs_and_bishul_akum :
+    Talmud.Semantics.Kashrut.canEatMilkAfterMeat .rambamShulchanAruch6h 6 = true ∧
+    Talmud.Semantics.Kashrut.canEatMilkAfterMeat .rambamShulchanAruch6h 5 = false ∧
+    Talmud.Semantics.Kashrut.bishulAkumPermitted .ashkenaziRema .royalTableInedibleRaw false true = true ∧
+    Talmud.Semantics.Kashrut.bishulAkumPermitted .sephardiMechaber .royalTableInedibleRaw false true = false := by
+  decide +kernel
+
+theorem shabbat_cooking_ein_bishul_achar_bishul_and_borer :
+    Talmud.Semantics.Shabbat.evaluateShabbatCooking .ashkenaziRema .kliSheni .fullyCookedDry false false = .permitted ∧
+    Talmud.Semantics.Shabbat.evaluateShabbatCooking .ashkenaziRema .kliRishonOffFire .fullyCookedLiquid false false = .torahLiable ∧
+    Talmud.Semantics.Shabbat.evaluateShabbatCooking .sephardiMechaber .kliRishonOffFire .fullyCookedLiquid false false = .permitted ∧
+    Talmud.Semantics.Shabbat.borerPermitted true true true = true ∧
+    Talmud.Semantics.Shabbat.borerPermitted false true true = false := by
+  decide +kernel
+
+theorem berachot_bediavad_and_mezuzah_rules :
+    Talmud.Semantics.BerachotAndTefillah.blessingCoversBediavad .shehakol .haetz = true ∧
+    Talmud.Semantics.BerachotAndTefillah.blessingCoversBediavad .haadamah .haetz = true ∧
+    Talmud.Semantics.BerachotAndTefillah.blessingCoversBediavad .haetz .haadamah = false ∧
+    Talmud.Semantics.BerachotAndTefillah.mezuzahRequired ⟨true, true, true, true, true⟩ = false := by
+  decide +kernel
+
+theorem moed_arba_minim_shofar_and_megillah :
+    Talmud.Semantics.Moed.arbaMinimValid ⟨true, true, 3, 2, false, true, true⟩ = false ∧
+    Talmud.Semantics.Moed.arbaMinimValid ⟨true, true, 3, 2, false, false, true⟩ = true ∧
+    Talmud.Semantics.Moed.shofarPermittedAndValid true true true false = false ∧
+    Talmud.Semantics.Moed.megillahReadingAdarDay true = 15 := by
+  decide +kernel
+
+theorem family_niddah_yichud_and_agunah :
+    Talmud.Semantics.FamilyStatus.niddahPurificationComplete ⟨true, true, 7, true⟩ = true ∧
+    Talmud.Semantics.FamilyStatus.yichudPermitted false false false false = false ∧
+    Talmud.Semantics.FamilyStatus.agunahTestimonySufficient 1 = true ∧
+    Talmud.Semantics.FamilyStatus.childIsMamzer false false = false := by
+  decide +kernel
+
+theorem civil_kinyan_ribbit_theft_and_pruzbul :
+    Talmud.Semantics.CivilLaw.kinyanValid .realEstateKarka .kesefMoney = true ∧
+    Talmud.Semantics.CivilLaw.kinyanValid .movableMetaltelin .kesefMoney = false ∧
+    Talmud.Semantics.CivilLaw.evaluateRibbit true false true false = .torahRibbitKetzutzah ∧
+    Talmud.Semantics.CivilLaw.evaluateRibbit true true true false = .permitted ∧
+    Talmud.Semantics.CivilLaw.theftRestitutionMultiplier .oxSlaughteredOrSold false = 5 ∧
+    Talmud.Semantics.CivilLaw.theftRestitutionMultiplier .oxSlaughteredOrSold true = 1 ∧
+    Talmud.Semantics.CivilLaw.loanSurvivesShemittah true false false = true := by
+  decide +kernel
+
+theorem ethics_kibbud_av_shatnez_avelut_and_challah :
+    Talmud.Semantics.EthicsAndNoahide.mustObeyParentCommand true = false ∧
+    Talmud.Semantics.EthicsAndNoahide.isShatnez .sheepWool .linenFlax = true ∧
+    Talmud.Semantics.EthicsAndNoahide.isShatnez .sheepWool .cotton = false ∧
+    Talmud.Semantics.EthicsAndNoahide.requiredMourningDays .fatherOrMother = 365 ∧
+    Talmud.Semantics.TempleAndPurity.evaluateChallah true true 1700 = .separateWithBlessing ∧
+    Talmud.Semantics.TempleAndPurity.vowAnnulmentValid false 3 true = true := by
+  decide +kernel
+
 end Talmud.Semantics.Sugyot.HalakhaFoundations

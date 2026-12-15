@@ -156,4 +156,112 @@ def canMoveMuktzeh (s : ShabbatShitta) (cat : MuktzehCategory) (purpose : MovePu
     | .rYehudah => false
     | .rShimon => purpose == .forPermittedUse || purpose == .forItsSpace
 
+/-- Cooking (`Bishul`) on Shabbat (Shabbat 38b–42b, 145b, SA OC 318). -/
+inductive ShabbatVesselStage where
+  | kliRishonOnFire   -- Pot directly on heat source
+  | kliRishonOffFire  -- Hot pot removed from fire (still >= yad soledet bo)
+  | iruyKliRishon     -- Pouring hot stream from kli rishon (cooks outer peel `kedei kelipah`)
+  | kliSheni          -- Secondary vessel (generally does not cook except `kalei habishul`)
+  | kliShlishi        -- Third vessel (permitted even for delicate items like tea per common ruling)
+  deriving DecidableEq, Repr, Inhabited
+
+inductive FoodCookingState where
+  | raw
+  | partiallyCooked
+  | fullyCookedDry     -- `Ein bishul achar bishul` for dry foods (Shabbat 145b)
+  | fullyCookedLiquid  -- Mechaber permits reheating; Rema forbids if cooled below `yad soledet bo`
+  | bakedOrRoastedDry  -- Dispute on `bishul achar afiyah` (Rema stringent in kli rishon/iruy)
+  deriving DecidableEq, Repr, Inhabited
+
+inductive ShabbatCookingCustom where
+  | sephardiMechaber
+  | ashkenaziRema
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Evaluates whether placing/heating food in `vessel` at >= `yad soledet bo` is permitted on Shabbat (SA OC 318:4–15). -/
+def evaluateShabbatCooking
+    (custom : ShabbatCookingCustom)
+    (vessel : ShabbatVesselStage)
+    (state : FoodCookingState)
+    (isKaleiHaBishul : Bool)      -- Easily cooked items (e.g. raw tea leaves, raw fish/egg)
+    (stillHotYadSoledet : Bool) : ShabbatVerdict :=
+  match state with
+  | .raw | .partiallyCooked =>
+    match vessel with
+    | .kliRishonOnFire | .kliRishonOffFire => .torahLiable
+    | .iruyKliRishon => .torahLiable
+    | .kliSheni => if isKaleiHaBishul then .rabbinicProhibition else .permitted
+    | .kliShlishi => .permitted
+  | .fullyCookedDry =>
+    match vessel with
+    | .kliRishonOnFire => .rabbinicProhibition -- Direct placing on fire (`chazarah`/`shehiyah` issue)
+    | _ => .permitted                         -- `Ein bishul achar bishul` in dry food
+  | .fullyCookedLiquid =>
+    if stillHotYadSoledet then
+      match vessel with
+      | .kliRishonOnFire => .rabbinicProhibition
+      | _ => .permitted
+    else
+      match custom with
+      | .sephardiMechaber =>
+        match vessel with
+        | .kliRishonOnFire => .rabbinicProhibition
+        | _ => .permitted
+      | .ashkenaziRema =>
+        match vessel with
+        | .kliRishonOnFire | .kliRishonOffFire | .iruyKliRishon => .torahLiable
+        | .kliSheni | .kliShlishi => .permitted
+  | .bakedOrRoastedDry =>
+    match custom with
+    | .sephardiMechaber =>
+      match vessel with
+      | .kliRishonOnFire => .rabbinicProhibition
+      | _ => .permitted
+    | .ashkenaziRema =>
+      match vessel with
+      | .kliRishonOnFire | .kliRishonOffFire | .iruyKliRishon => .rabbinicProhibition
+      | .kliSheni | .kliShlishi => .permitted
+
+/-- Returning a pot to a covered blech (`Chazarah`, Shabbat 36b–38b, SA OC 253:2). -/
+def chazarahPermitted
+    (heatSourceCovered : Bool)
+    (foodFullyCooked : Bool)
+    (stillWarm : Bool)
+    (neverSetDownOnCounter : Bool)
+    (intendedToReturn : Bool) : Bool :=
+  heatSourceCovered && foodFullyCooked && stillWarm && neverSetDownOnCounter && intendedToReturn
+
+/-- Insulating a pot (`Hatmanah`, Shabbat 34a, 47b–51a, SA OC 257):
+Never permitted in heat-adding material (`mosif hevel`), even before Shabbat;
+heat-retaining insulation (`eino mosif hevel`) permitted before Shabbat, forbidden on Shabbat itself. -/
+def hatmanahPermitted (beforeShabbat : Bool) (addsHeatMosifHevel : Bool) : Bool :=
+  beforeShabbat && (!addsHeatMosifHevel)
+
+/-- Selecting / Sorting (`Borer`, Shabbat 74a, SA OC 319:1–4):
+Permitted ONLY if all 3 conditions hold: (1) good from bad (`ochel mitoch pesolet`), (2) by hand (`b'yad`), (3) for immediate use (`miyad`). -/
+def borerPermitted
+    (goodFromBadOchelMitochPesolet : Bool)
+    (byHandNotUtensil : Bool)
+    (forImmediateUseMiyad : Bool) : Bool :=
+  goodFromBadOchelMitochPesolet && byHandNotUtensil && forImmediateUseMiyad
+
+/-- Instructing a non-Jew on Shabbat (`Amirah l'Akum`, Shabbat 121a, 150a, SA OC 307:5).
+Permitted for `pikuach nefesh`, or via `shvut dishvut` (asking a non-Jew to perform a Rabbinic prohibition) for a mitzvah, sick person, or great need. -/
+def amirahLAkumPermitted
+    (pikuachNefesh : Bool)
+    (isRabbinicOnlyNotTorah : Bool)
+    (forMitzvahOrIllnessOrGreatNeed : Bool) : Bool :=
+  pikuachNefesh || (isRabbinicOnlyNotTorah && forMitzvahOrIllnessOrGreatNeed)
+
+/-- Shabbat walking boundary (`Techum Shabbat`, Eruvin 17b, 48a, SA OC 397):
+Within 2,000 amot permitted (or 4,000 with `eruv techumin`); >2,000 Rabbinic; >24,000 (12 mil) Torah per Rambam. -/
+def evaluateTechum (distanceAmot : Nat) (hasEruvTechumin : Bool) : ShabbatVerdict :=
+  let limit := if hasEruvTechumin then 4000 else 2000
+  if distanceAmot <= limit then
+    .permitted
+  else if distanceAmot <= 24000 then
+    .rabbinicProhibition
+  else
+    .torahLiable
+
 end Talmud.Semantics.Shabbat

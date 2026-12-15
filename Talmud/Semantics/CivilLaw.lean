@@ -130,4 +130,118 @@ def capitalConvictionValid (panelSize guiltyVotes : Nat) : Bool :=
     let acquitVotes := panelSize - guiltyVotes
     guiltyVotes >= acquitVotes + 2
 
+/-- Modes of proprietary acquisition (`Kinyanim`, Kiddushin 26a, Bava Metzia 44a–47b, SA CM 189–200). -/
+inductive AssetClass where
+  | realEstateKarka
+  | movableMetaltelin
+  deriving DecidableEq, Repr, Inhabited
+
+inductive KinyanMode where
+  | kesefMoney
+  | shtarDocument
+  | chazakahPossessionAct
+  | meshichahPulling
+  | hagbahahLifting
+  | chalipinSudarBarter
+  | chatzerCourtyard
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Under Rabbinic law (Bava Metzia 47b), `kesef` acquires land (not movables, where `meshichah`/`hagbahah` is required), while `chalipin` (`kinyan sudar`) acquires both. -/
+def kinyanValid (asset : AssetClass) (mode : KinyanMode) : Bool :=
+  match asset, mode with
+  | .realEstateKarka, .kesefMoney => true
+  | .realEstateKarka, .shtarDocument => true
+  | .realEstateKarka, .chazakahPossessionAct => true
+  | .realEstateKarka, .chalipinSudarBarter => true
+  | .realEstateKarka, _ => false
+  | .movableMetaltelin, .meshichahPulling => true
+  | .movableMetaltelin, .hagbahahLifting => true
+  | .movableMetaltelin, .chalipinSudarBarter => true
+  | .movableMetaltelin, .chatzerCourtyard => true
+  | .movableMetaltelin, _ => false
+
+/-- Real estate presumptive ownership (`Chazakah`, Bava Batra 28a, 41a, SA CM 140):
+Requires 3 consecutive unprotested years PLUS a valid underlying claim (`ta'anah`, e.g. purchase/gift). -/
+def realEstateChazakahValid (unprotestedYears : Nat) (hasValidUnderlyingClaim : Bool) : Bool :=
+  unprotestedYears >= 3 && hasValidUnderlyingClaim
+
+/-- Prohibition of Interest (`Ribbit`, Bava Metzia 60b–75b, SA YD 160–177). -/
+inductive RibbitVerdict where
+  | permitted
+  | rabbinicAvakRibbit
+  | torahRibbitKetzutzah
+  deriving DecidableEq, Repr, Inhabited
+
+def evaluateRibbit
+    (bothPartiesJewish : Bool)
+    (hasValidHeterIska : Bool)
+    (isStipulatedLoanInterest : Bool)
+    (isIndirectOrLateDiscountBenefit : Bool) : RibbitVerdict :=
+  if !bothPartiesJewish || hasValidHeterIska then
+    .permitted
+  else if isStipulatedLoanInterest then
+    .torahRibbitKetzutzah
+  else if isIndirectOrLateDiscountBenefit then
+    .rabbinicAvakRibbit
+  else
+    .permitted
+
+/-- Biblical order of inheritance (`Yerushah`, Numbers 27:8–11, Bava Batra 115a, SA CM 276):
+Lower number = higher priority (1 = sons/descendants, 2 = daughters/descendants, 3 = father, 4 = brothers, 5 = sisters, 6 = paternal grandfather). -/
+inductive HeirCategory where
+  | sonOrDescendant
+  | daughterOrDescendant
+  | father
+  | brotherOrDescendant
+  | sisterOrDescendant
+  | paternalGrandfather
+  deriving DecidableEq, Repr, Inhabited
+
+def inheritancePriorityRank : HeirCategory → Nat
+  | .sonOrDescendant => 1
+  | .daughterOrDescendant => 2
+  | .father => 3
+  | .brotherOrDescendant => 4
+  | .sisterOrDescendant => 5
+  | .paternalGrandfather => 6
+
+/-- Firstborn son (`Bechor`) double portion (Deuteronomy 21:17, Bava Batra 122b, SA CM 278):
+Applies ONLY to assets actually held in the father's possession at death (`muchzak`), NOT prospective receivables (`ra'ui`). -/
+def bechorReceivesDoubleShare (assetInPossessionMuchzak : Bool) (isPaternalFirstbornSon : Bool) : Bool :=
+  assetInPossessionMuchzak && isPaternalFirstbornSon
+
+/-- Witness eligibility in monetary/judicial cases (`Edut`, Sanhedrin 24b–27b, SA CM 33–37). -/
+def witnessEligible
+    (isAdult : Bool)
+    (isRelativeOfPartyOrJudge : Bool)
+    (isFinanciallyInterestedNogea : Bool)
+    (isKnownTransgressorRasha : Bool) : Bool :=
+  isAdult && (!isRelativeOfPartyOrJudge) && (!isFinanciallyInterestedNogea) && (!isKnownTransgressorRasha)
+
+/-- Theft restitution multiplier (`Kefel` & `Arba'ah v'Chamishah`, Bava Kamma 62b, 74b):
+Voluntary confession (`modeh b'knas`) exempts from fines (1x principal); ordinary theft = 2x; slaughtered/sold sheep = 4x; slaughtered/sold ox = 5x. -/
+inductive TheftType where
+  | ordinaryItem
+  | sheepSlaughteredOrSold
+  | oxSlaughteredOrSold
+  deriving DecidableEq, Repr, Inhabited
+
+def theftRestitutionMultiplier (t : TheftType) (voluntaryConfessionBeforeWitnesses : Bool) : Nat :=
+  if voluntaryConfessionBeforeWitnesses then
+    1
+  else
+    match t with
+    | .ordinaryItem => 2
+    | .sheepSlaughteredOrSold => 4
+    | .oxSlaughteredOrSold => 5
+
+/-- Sabbatical debt cancellation (`Shemittat Kesafim` & `Pruzbul`, Shevi'it 10:2–4, Gittin 36a, SA CM 67). -/
+def loanSurvivesShemittah (hasPruzbul : Bool) (holdsCollateralMashkon : Bool) (isStoreCreditNotLoan : Bool) : Bool :=
+  hasPruzbul || holdsCollateralMashkon || isStoreCreditNotLoan
+
+/-- Civil law of the kingdom (`Dina deMalchuta Dina`, Nedarim 28a, Bava Kamma 113a, SA CM 369):
+Binding in civil/tax/commercial matters when applied non-discriminatorily and not contradicting ritual Torah law. -/
+def dinaDeMalchutaBinding (isMonetaryOrTaxDomain : Bool) (appliedUniformly : Bool) (contradictsRitualTorahLaw : Bool) : Bool :=
+  isMonetaryOrTaxDomain && appliedUniformly && (!contradictsRitualTorahLaw)
+
 end Talmud.Semantics.CivilLaw

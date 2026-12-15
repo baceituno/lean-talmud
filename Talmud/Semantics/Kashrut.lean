@@ -173,4 +173,227 @@ def mixturePermitted (s : BitulShitta) (m : MixtureCase) : Bool :=
     | .chachamim =>
       m.permittedParts >= 60 * m.forbiddenParts
 
+/-!
+### Utensil Taste Absorption (`Bliah`), Heat Transfer (`Kli Rishon`/`Kli Sheni`), Kashering, Tevilah, and Waiting Periods
+(Avodah Zarah 67b–76a, Chullin 97a–111b, Pesachim 30a)
+-/
+
+/-- Utensil material for absorption and kashering (`kebol'o kach polto`, Pesachim 30a, Avodah Zarah 75b–76a). -/
+inductive VesselMaterial where
+  | metal
+  | wood
+  | stone
+  | earthenware   -- Cheres: absorbs permanently, cannot be kashered by hag'alah (Leviticus 6:21, Pesachim 30b)
+  | glass         -- Subject to Sephardi (non-absorbing) vs. Ashkenazi (strict like earthenware) dispute
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Halakhic tradition governing glass vessels and secondary pareve transfer (`nat bar nat`). -/
+inductive KashrutTradition where
+  | sephardiMechaber  -- Shulchan Aruch: glass does not absorb; `nat bar nat` permitted even lechatchilah (YD 95:1-2)
+  | ashkenaziRema     -- Rema: glass strict like earthenware; `nat bar nat` permitted bedi'avad, avoided lechatchilah
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Thermal level at which food contacts a vessel or another substance (Shabbat 40b, Pesachim 76a, Avodah Zarah 75b). -/
+inductive HeatLevel where
+  | cold            -- Below yad soledet bo (not soaking >= 24 hours, not sharp/salted)
+  | kliShlishi      -- Third vessel (does not cook or transfer absorbed taste normally)
+  | kliSheni        -- Second vessel off the fire (normally does not cook/transfer unless davar gush or davar charif)
+  | iruyKliRishon   -- Pouring directly from a boiling kli rishon (cooks/transfers outer layer `kedei kelipah`)
+  | kliRishon       -- Primary cooking pot (yad soledet bo: transfers absorbed taste)
+  | directFire      -- Dry heat / roasting / broiling directly over fire (`al yedei ha'ur`)
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Halakhic status of a utensil or food in a vessel-contact scenario. -/
+inductive VesselStatus where
+  | pareve
+  | meat
+  | dairy
+  | nonKosher
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Verdict for food cooked in or contacting a vessel of potentially conflicting status. -/
+inductive UtensilContactVerdict where
+  | permittedLechatchilah
+  | permittedBediavad       -- Food permitted after the fact (e.g. aino ben yomo / noten ta'am lifgam, or Ashkenazi nat bar nat)
+  | forbidden               -- Food forbidden (ben yomo active hot conflict without 60:1 bitul)
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Full description of a utensil taste-transfer (`bliah` / `noten ta'am`) scenario. -/
+structure UtensilTransferCase where
+  tradition : KashrutTradition
+  vesselMaterial : VesselMaterial
+  vesselStatus : VesselStatus
+  foodStatus : VesselStatus
+  benYomo : Bool            -- Used hot with its status within the past 24 hours (Avodah Zarah 67b: `noten ta'am lifgam` after 24h)
+  heat : HeatLevel
+  isDavarCharif : Bool      -- Sharp food (onion, garlic, lemon, radish): `duchka desakina` transfers even cold/non-ben-yomo (Chullin 111b)
+  isDavarGush : Bool        -- Hot solid mass retaining heat even in a kli sheni
+  soaking24Hours : Bool     -- `Kavush kemevushal` (liquid soaking >= 24h acts like cooking, Pesachim 76a)
+  ratioAtLeast60 : Bool     -- Volume of food >= 60x the absorbing/conflicting volume
+  isSecondaryNatBarNat : Bool -- Pareve food cooked in a clean meat/dairy pot, then eaten with the opposite type (Chullin 111b)
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Whether two `VesselStatus` values conflict (meat vs. dairy, or either/pareve vs. nonKosher). -/
+def statusesConflict (a b : VesselStatus) : Bool :=
+  match a, b with
+  | .nonKosher, .nonKosher => false
+  | .nonKosher, _ | _, .nonKosher => true
+  | .meat, .dairy | .dairy, .meat => true
+  | _, _ => false
+
+/-- Whether taste actually transfers from the vessel under `UtensilTransferCase` (Avodah Zarah 67b–76a, Chullin 111b). -/
+def tasteTransfersFromVessel (c : UtensilTransferCase) : Bool :=
+  if c.vesselMaterial == .glass && c.tradition == .sephardiMechaber then
+    false
+  else if c.soaking24Hours || c.isDavarCharif then
+    true
+  else
+    match c.heat with
+    | .kliRishon | .iruyKliRishon | .directFire => true
+    | .kliSheni => c.isDavarGush
+    | .kliShlishi | .cold => false
+
+/-- Evaluate the resulting food status in a utensil taste-transfer (`bliah`) case.
+- Non-conflicting clean vessel/food without secondary `nat bar nat`: `permittedLechatchilah`.
+- Secondary pareve transfer (`nat bar nat`, e.g. pareve water/vegetables cooked in a clean meat pot then mixed with dairy):
+  - Sephardi/Mechaber: `permittedLechatchilah` (unless sharp food `davar charif` makes it meaty).
+  - Ashkenazi/Rema: `permittedBediavad` (avoided lechatchilah; if sharp food `davar charif` in a ben-yomo pot, `forbidden` with opposite).
+- Direct conflict (e.g. dairy food in meat pot, or kosher food in non-kosher pot):
+  - If no taste transfers (`cold` without charif/soaking, `kliShlishi`, or Sephardi glass): `permittedLechatchilah` (after rinsing).
+  - If taste transfers and `ratioAtLeast60`: `permittedBediavad`.
+  - If taste transfers and `!benYomo` (`aino ben yomo` -> `noten ta'am lifgam`, Avodah Zarah 67b) and `!isDavarCharif`: `permittedBediavad` (food permitted after the fact; pot still requires kashering).
+  - Otherwise (hot `benYomo` conflict without 60:1, or `isDavarCharif` reviving taste): `forbidden`. -/
+def evaluateUtensilTransfer (c : UtensilTransferCase) : UtensilContactVerdict :=
+  if c.isSecondaryNatBarNat && c.foodStatus == .pareve && (c.vesselStatus == .meat || c.vesselStatus == .dairy) then
+    if !tasteTransfersFromVessel c then
+      .permittedLechatchilah
+    else if c.isDavarCharif && c.benYomo then
+      .forbidden
+    else
+      match c.tradition with
+      | .sephardiMechaber => .permittedLechatchilah
+      | .ashkenaziRema => .permittedBediavad
+  else if !statusesConflict c.vesselStatus c.foodStatus then
+    .permittedLechatchilah
+  else if !tasteTransfersFromVessel c then
+    .permittedLechatchilah
+  else if c.ratioAtLeast60 then
+    .permittedBediavad
+  else if !c.benYomo && !c.isDavarCharif then
+    .permittedBediavad
+  else
+    .forbidden
+
+/-- Required kashering method following `kebol'o kach polto` (Avodah Zarah 75b–76a, Pesachim 30a–b). -/
+inductive KasheringMethod where
+  | noKasheringNeeded
+  | coldRinse
+  | iruyBoilingWater
+  | hagalahBoilingSubmersion
+  | libunKal
+  | libunChamurGlowingFire
+  | cannotBeKashered
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Determine the required kashering method for a vessel by material, tradition, and how it absorbed non-kosher/conflicting taste. -/
+def kasheringMethodOf
+    (trad : KashrutTradition)
+    (mat : VesselMaterial)
+    (absorbedHeat : HeatLevel) : KasheringMethod :=
+  match mat with
+  | .earthenware =>
+    match absorbedHeat with
+    | .cold => .coldRinse
+    | _ => .cannotBeKashered
+  | .glass =>
+    match trad with
+    | .sephardiMechaber => .coldRinse
+    | .ashkenaziRema =>
+      match absorbedHeat with
+      | .cold => .coldRinse
+      | _ => .cannotBeKashered
+  | .metal | .wood | .stone =>
+    match absorbedHeat with
+    | .cold => .coldRinse
+    | .kliShlishi => .coldRinse
+    | .kliSheni => .iruyBoilingWater
+    | .iruyKliRishon => .iruyBoilingWater
+    | .kliRishon => .hagalahBoilingSubmersion
+    | .directFire =>
+      if mat == .metal then .libunChamurGlowingFire else .cannotBeKashered
+
+/-- Immersion of new food utensils acquired from a non-Jew (`Tevilat Keilim`, Avodah Zarah 75b). -/
+inductive TevilahRequirement where
+  | requiredTorahWithBracha     -- Metal food utensils (Numbers 31:23)
+  | requiredRabbinicWithBracha  -- Glass food utensils (Avodah Zarah 75b)
+  | exempt                      -- Wood, stone, unglazed earthenware
+  deriving DecidableEq, Repr, Inhabited
+
+def tevilatKeilimRequirement (mat : VesselMaterial) : TevilahRequirement :=
+  match mat with
+  | .metal => .requiredTorahWithBracha
+  | .glass => .requiredRabbinicWithBracha
+  | .wood | .stone | .earthenware => .exempt
+
+/-- Waiting hours required after eating meat before dairy (Chullin 105a: Mar Ukva `le'se'udata acharita`, Rambam Ma'achalot Asurot 9:28, Shulchan Aruch YD 89:1). -/
+inductive WaitingCustom where
+  | rambamShulchanAruch6h   -- Standard 6 hours
+  | german3h                -- Yekke custom: 3 hours
+  | dutch1h                 -- Rema / Dutch custom: 1 hour
+  deriving DecidableEq, Repr, Inhabited
+
+def requiredMeatToMilkWaitHours (c : WaitingCustom) : Nat :=
+  match c with
+  | .rambamShulchanAruch6h => 6
+  | .german3h => 3
+  | .dutch1h => 1
+
+/-- Whether dairy may be eaten after meat given elapsed hours, or meat after regular (non-hard) dairy after mouth rinse (`kinuach ve'hadachah`, Chullin 105a). -/
+def canEatMilkAfterMeat (c : WaitingCustom) (hoursElapsed : Nat) : Bool :=
+  hoursElapsed >= requiredMeatToMilkWaitHours c
+
+def canEatMeatAfterDairy (isHardAgedCheese : Bool) (rinsedAndCleanedMouth : Bool) (hoursElapsed : Nat) (c : WaitingCustom) : Bool :=
+  if isHardAgedCheese then
+    hoursElapsed >= requiredMeatToMilkWaitHours c
+  else
+    rinsedAndCleanedMouth
+
+/-- Non-Jewish food decrees (`Bishul Akum`, `Pat Akum`, `Chalav Akum`, `Stam Yeinam`, Avodah Zarah 29b–38a). -/
+inductive BishulAkumFood where
+  | edibleRaw                -- Fruits, vegetables, water (never subject to bishul akum, AZ 38a)
+  | unfitForRoyalTable       -- Not `oleh al shulchan melachim` (exempt from bishul akum, AZ 38a)
+  | royalTableInedibleRaw    -- Meat, fish, eggs, rice, potatoes (subject to bishul akum)
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Whether food cooked by a non-Jew is permitted under `Bishul Akum` rules (AZ 38a, SA YD 113).
+Sephardi (Mechaber) requires a Jew to place the pot on the fire; Ashkenazi (Rema) permits if a Jew lit or turned on the fire. -/
+def bishulAkumPermitted
+    (trad : KashrutTradition)
+    (food : BishulAkumFood)
+    (jewPlacedFoodOnFire : Bool)
+    (jewLitFire : Bool) : Bool :=
+  match food with
+  | .edibleRaw | .unfitForRoyalTable => true
+  | .royalTableInedibleRaw =>
+    match trad with
+    | .sephardiMechaber => jewPlacedFoodOnFire
+    | .ashkenaziRema => jewPlacedFoodOnFire || jewLitFire
+
+/-- Wine touched by a non-Jew (`Stam Yeinam` vs. `Yayin Mevushal`, Avodah Zarah 29b–30a, SA YD 123:3). -/
+def winePermittedAfterNonJewContact (isMevushal : Bool) (sealedDoubleSeal : Bool) : Bool :=
+  isMevushal || sealedDoubleSeal
+
+/-- Blood removal (`Melichah` / `Tzliyah`, Chullin 113a, SA YD 69–73): liver requires broiling (`tzliyah`), regular meat may be salted (`melichah`) or broiled within 72 hours. -/
+inductive BloodRemovalMethod where
+  | saltingMelichah
+  | broilingTzliyah
+  | cookingDirectly
+  deriving DecidableEq, Repr, Inhabited
+
+def bloodRemovalValid (isLiver : Bool) (hoursSinceShechita : Nat) (method : BloodRemovalMethod) : Bool :=
+  match method with
+  | .cookingDirectly => false
+  | .broilingTzliyah => true
+  | .saltingMelichah => (!isLiver) && (hoursSinceShechita < 72)
+
 end Talmud.Semantics.Kashrut

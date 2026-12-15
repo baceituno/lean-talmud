@@ -134,4 +134,69 @@ def requiresMinyan (a : LiturgicalAct) : Bool :=
 def liturgicalActPermitted (a : LiturgicalAct) (adultQuorumCount : Nat) : Bool :=
   if requiresMinyan a then adultQuorumCount >= 10 else true
 
+/-- Post-facto (`Bedi'avad`) validity of an alternate first blessing (Berachot 40a–40b, SA OC 206:1–2):
+- `shehakol` covers all foods/drinks bedi'avad.
+- `haadamah` covers `haetz` (tree fruit) bedi'avad.
+- `hamotzi` covers `mezonot` (grain pastries) bedi'avad. -/
+def blessingCoversBediavad (recited : FirstBeracha) (required : FirstBeracha) : Bool :=
+  if recited == required then
+    true
+  else
+    match recited, required with
+    | .shehakol, .none => false
+    | .shehakol, _ => true
+    | .haadamah, .haetz => true
+    | .hamotzi, .mezonot => true
+    | _, _ => false
+
+/-- Primary vs. secondary food (`Ikar v'Tafel`, Berachot 44a, SA OC 212):
+A secondary food eaten solely to accompany a primary food does not receive a separate blessing unless it is one of the 5 grain species (`mezonot`) present for taste. -/
+def requiresSeparateTafelBlessing (isFiveGrainForTaste : Bool) (eatenAloneNotWithIkar : Bool) : Bool :=
+  isFiveGrainForTaste || eatenAloneNotWithIkar
+
+/-- Ritual handwashing for bread (`Netilat Yadayim`, Chullin 105a–107b, SA OC 158–161). -/
+structure NetilatYadayimCase where
+  waterAtLeastReviit : Bool
+  pouredFromWholeVessel : Bool
+  pouredByHumanForce : Bool
+  handsFreeOfChatzitzah : Bool
+  waterNotDiscoloredOrUsed : Bool
+  deriving DecidableEq, Repr, Inhabited
+
+def netilatYadayimValid (n : NetilatYadayimCase) : Bool :=
+  n.waterAtLeastReviit &&
+  n.pouredFromWholeVessel &&
+  n.pouredByHumanForce &&
+  n.handsFreeOfChatzitzah &&
+  n.waterNotDiscoloredOrUsed
+
+/-- Whether reciting the blessing `Al Netilat Yadayim` is required for bread (SA OC 158:2–3):
+Washing required even for less than a `kabeitzah`, but the blessing requires eating at least a `kabeitzah` (~54g). -/
+def netilatYadayimBlessingRequired (breadAtLeastKabeitzah : Bool) : Bool :=
+  breadAtLeastKabeitzah
+
+/-- Mezuzah obligation for a room (Yoma 11b, Menachot 33a, SA YD 286). -/
+structure MezuzahRoomCase where
+  areaAtLeast16SqAmot : Bool     -- Equivalent to 4x4 amot
+  hasTwoDoorpostsAndLintel : Bool
+  hasCeiling : Bool
+  permanentHumanDwelling : Bool
+  isBathroomOrBathhouse : Bool
+  deriving DecidableEq, Repr, Inhabited
+
+def mezuzahRequired (r : MezuzahRoomCase) : Bool :=
+  r.areaAtLeast16SqAmot &&
+  r.hasTwoDoorpostsAndLintel &&
+  r.hasCeiling &&
+  r.permanentHumanDwelling &&
+  (!r.isBathroomOrBathhouse)
+
+/-- Tzitzit obligation on a garment (Menachot 40a–43b, SA OC 8–19). -/
+def tzitzitRequired (corners : Nat) (wornByDay : Bool) (isAdultGarmentSize : Bool) : Bool :=
+  corners >= 4 && wornByDay && isAdultGarmentSize
+
+/-- Tefillin obligation (Menachot 36b, SA OC 31, 38): adult male on weekdays during daytime (not Shabbat or Yom Tov). -/
+def tefillinRequired (isAdultMale : Bool) (isShabbatOrYomTov : Bool) (isDaytime : Bool) : Bool :=
+  isAdultMale && (!isShabbatOrYomTov) && isDaytime
+
 end Talmud.Semantics.BerachotAndTefillah
