@@ -19,9 +19,34 @@
 \usepackage{amssymb}
 \usepackage{mathtools}
 \usepackage{amsthm}
+\usepackage{listings}
 \definecolor{accent}{HTML}{175C69}
 \definecolor{terracotta}{HTML}{C8523B}
 \definecolor{slate}{HTML}{4A5568}
+\definecolor{codebg}{HTML}{F6F8FA}
+\definecolor{codeborder}{HTML}{D0D7DE}
+\lstdefinestyle{leanrun}{
+  basicstyle=\ttfamily\scriptsize,
+  backgroundcolor=\color{codebg},
+  frame=single,
+  rulecolor=\color{codeborder},
+  framerule=0.5pt,
+  xleftmargin=3pt,
+  xrightmargin=3pt,
+  aboveskip=4pt,
+  belowskip=4pt,
+  breaklines=true,
+  breakatwhitespace=false,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false,
+  keywordstyle=\color{accent}\bfseries,
+  commentstyle=\color{slate},
+  literate={/\\}{{$\land$}}2 {->}{{$\to$}}2,
+  morekeywords={import,open,namespace,end,inductive,where,def,theorem,by,deriving,decide,true,false,Bool,Nat,Not},
+  morecomment=[l]{--},
+  morecomment=[s]{/-}{-/}
+}
 \hypersetup{colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,
   pdftitle={Formalizing the Babylonian Talmud: Two-Layer Kernel Verification and Multi-Pass Consensus Across an Entire Legal Corpus},
   pdfauthor={Bernardo Aceituno},

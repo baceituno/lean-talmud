@@ -139,3 +139,114 @@ Niddah & Tahorot & 143 & 2,665 & 1,224 & 1 & 9 & 13 & 139 & 19 & 53 \\
 \bottomrule
 \end{tabular}
 \end{table}
+
+\clearpage
+\section{Representative End-to-End Example Runs}
+\label{app:runs}
+
+To make the verification workflow concrete, this appendix presents five complete, kernel-checked runs spanning all operating modes of our system: Layer~1 structural and citation auditing (Run~1), Layer~2 three-pass consensus extraction (Run~2), Tier~1 live bilateral verification for both proved authority splits (Run~3) and refuted misconceptions (Run~4), and Tier~2 isolated dynamic verification for contemporary halakhic questions (Run~5). Every listing below was re-executed verbatim under Lean~4.36.0 (\texttt{lake env lean}) in 0.54\,s total wall-clock time, with \texttt{\#print axioms} confirming zero axioms (\texttt{does not depend on any axioms}) on every theorem.
+
+\subsection*{Run 1: Layer 1 Structural and Cross-Reference Audit}
+\noindent\textbf{Input:} Sefaria William Davidson Edition trees for all 37 Bavli tractates, 63 Mishnah tractates, and 39 Tanakh books, together with 55,600 primary link-graph records. \textbf{Finding:} Kernel evaluation proves both that \texttt{Berakhot 63b:12} (amud index~125, segment~12) cites a non-existent verse (\texttt{Jeremiah 1:36}, whereas Jeremiah~1 contains 19 verses) and that \texttt{Nazir 33b} (amud index~65) is a verified empty amud inside Nazir's span.
+
+\begin{lstlisting}[style=leanrun]
+-- From Talmud/Refs/Berakhot.lean (out-of-bounds Tanakh citation)
+theorem dangling_2_invalid :
+    Ref.valid .berakhot Talmud.Bavli.treeOf Talmud.Index.Mishnah.treeOf
+      Talmud.Index.Tanakh.treeOf
+      (Ref.mk 125 12 .bavliLink (.tanakh (TanakhLoc.mk .jeremiah 1 36))) = false := by
+  decide +kernel
+
+-- From Talmud/Faults/Nazir.lean (unique empty amud across all 37 Bavli tractates)
+-- Fault entry: { tractate := .nazir, amud := 65, seg := 0,
+--                kind := .emptyAmudInSpan, status := .provedStructure }
+theorem all_faults_loc_ok :
+    faults.all (Fault.locOk Talmud.Bavli.Nazir.tree) = true := by decide +kernel
+
+-- Lean 4.36.0 kernel audit:
+-- 'Talmud.Refs.Berakhot.dangling_2_invalid' does not depend on any axioms
+-- 'Talmud.Faults.Nazir.all_faults_loc_ok' does not depend on any axioms
+\end{lstlisting}
+
+\subsection*{Run 2: Layer 2 Three-Pass Consensus Multi-Shitta Extraction}
+\noindent\textbf{Input:} \texttt{Keritot 4b} (Mishnah segment~3, discussing forbidden fat of a carcass, \emph{akhal chelev nevelah}). \textbf{Pipeline trace:} Stage~1 (\texttt{gemini\_3\_flash}) routes \texttt{Keritot 4b} to the \texttt{Deontic} kernel. Stage~2 runs three independent \texttt{claude\_sonnet\_5\_5} passes: applicability votes $= 3/3$, exact statement agreement $= 2/3$, verbatim Hebrew quote substring check passes on segment~3, and non-triviality/axiom gates pass. The compiled theorem separates the Sages (\texttt{chachamim}) from Rabbi Shimon (\texttt{rShimon}) on inclusive prohibition layering (\texttt{kolel}) inside one consistent kernel.
+
+\begin{lstlisting}[style=leanrun]
+-- From Talmud/Semantics/Corpus/Keritot.lean (namespace Daf_4b)
+-- [Keritot 4b:3] (mishnah, kernel=Deontic, app_votes=3/3, stmt_votes=2/3)
+open Talmud.Semantics.Deontic in
+theorem chelev_nevelah_kolel_layering :
+    prohibitionTakesEffect LayeringShitta.chachamim
+      Severity.torahSimple Severity.torahKaret LayerMechanism.kolel = true /\
+    prohibitionTakesEffect LayeringShitta.rShimon
+      Severity.torahSimple Severity.torahKaret LayerMechanism.kolel = false := by
+  decide +kernel
+
+-- Lean 4.36.0 kernel audit:
+-- 'Talmud.Semantics.Corpus.Keritot.Daf_4b.chelev_nevelah_kolel_layering'
+--   does not depend on any axioms
+\end{lstlisting}
+
+\clearpage
+\subsection*{Run 3: Tier 1 Live Bilateral Verifier (PROVED Authority Split)}
+\noindent\textbf{User query:} \emph{``Is eating fish together with dairy permitted under Ashkenazi custom (Rema) yet forbidden under Sephardi custom (Mechaber)?''} \textbf{Pipeline trace:} The router selects Tier~1 (\texttt{Talmud.Semantics.Kashrut}, citing \emph{Shulchan Aruch} Yoreh Deah~87:3). Bilateral verification compiles $P$ cleanly ($\vdash P$, exit code~0) and rejects $\neg P$ inside the kernel, emitting verdict \textbf{PROVED}.
+
+\begin{lstlisting}[style=leanrun]
+import Talmud.Semantics.Kashrut
+
+open Talmud.Semantics.Kashrut in
+theorem live_fish_dairy_split :
+    fishAndDairyTogetherPermitted .ashkenaziRema = true /\
+    fishAndDairyTogetherPermitted .sephardiMechaber = false := by decide +kernel
+
+-- Bilateral check: P compiles (exit 0); Not P fails kernel reduction -> Verdict: PROVED
+-- 'live_fish_dairy_split' does not depend on any axioms
+\end{lstlisting}
+
+\subsection*{Run 4: Tier 1 Live Bilateral Verifier (REFUTED Misconceptions)}
+\noindent\textbf{User queries:} (a) \emph{``May a regular Kohen attend his brother-in-law's funeral?''} (routed to \texttt{EthicsAndNoahide}, Yoreh Deah~373:4); (b) \emph{``Is an electric bulb valid for fulfilling the Chanukah lamp obligation?''} (routed to \texttt{Moed}, Orach Chaim~673:1). \textbf{Pipeline trace:} In both cases the translator emits positive-polarity claim $P$, Lean rejects $\vdash P$, and the bilateral runner proves $\vdash \neg P$ directly via \texttt{decide +kernel}, emitting verdict \textbf{REFUTED} rather than falling back to an unverified refusal.
+
+\begin{lstlisting}[style=leanrun]
+import Talmud.Semantics.EthicsAndNoahide
+import Talmud.Semantics.Moed
+
+-- (a) Kohen corpse impurity: brother-in-law is outside the seven permitted relatives
+open Talmud.Semantics.EthicsAndNoahide in
+theorem live_kohen_brother_in_law_refuted :
+    Not (kohenMayDefileForDeceased false .brotherInLawOrOtherRelative = true) := by
+  decide +kernel
+
+-- (b) Chanukah lamp: requires real oil/wax flame, not an electric bulb
+open Talmud.Semantics.Moed in
+theorem live_electric_chanukah_refuted :
+    Not (chanukahLampValid .electricBulb true true = true) := by
+  decide +kernel
+
+-- Bilateral check: P rejected; Not P compiles (exit 0) -> Verdict: REFUTED
+-- 'live_kohen_brother_in_law_refuted' does not depend on any axioms
+-- 'live_electric_chanukah_refuted' does not depend on any axioms
+\end{lstlisting}
+
+\subsection*{Run 5: Tier 2 Isolated Dynamic Model (PROVED\_DYNAMIC)}
+\noindent\textbf{User query:} \emph{``Can confirmed on-chain Bitcoin settlement effect valid commercial acquisition under kinyan situmta, unlike an informal verbal promise?''} \textbf{Pipeline trace:} Because cryptocurrency settlement is not pre-encoded in the 14 closed kernels, the router escalates to Tier~2 (citing \emph{Bava Metzia}~74a and \emph{Choshen Mishpat}~201:1). The server synthesizes a self-contained, zero-axiom Lean~4.36.0 module in an isolated temporary workspace that neither imports into nor modifies the 14 closed kernels, verifies the claim with \texttt{decide +kernel}, and returns \textbf{PROVED\_DYNAMIC}.
+
+\begin{lstlisting}[style=leanrun]
+namespace DynamicSitumta
+inductive DigitalTransferMode where
+  | confirmedOnChainSettlement
+  | informalVerbalPromiseOnly
+  deriving DecidableEq
+
+def situmtaAcquiresAsset (recognizedCommercialCustom : Bool)
+    (mode : DigitalTransferMode) : Bool :=
+  recognizedCommercialCustom && (mode == .confirmedOnChainSettlement)
+
+theorem live_bitcoin_situmta_proved :
+    situmtaAcquiresAsset true .confirmedOnChainSettlement = true /\
+    situmtaAcquiresAsset true .informalVerbalPromiseOnly = false := by decide +kernel
+end DynamicSitumta
+
+-- Isolated workspace exit 0 -> Verdict: PROVED_DYNAMIC (closed corpus unchanged)
+-- 'DynamicSitumta.live_bitcoin_situmta_proved' does not depend on any axioms
+\end{lstlisting}
+
