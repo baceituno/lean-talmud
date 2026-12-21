@@ -144,7 +144,7 @@ Niddah & Tahorot & 143 & 2,665 & 1,224 & 1 & 9 & 13 & 139 & 19 & 53 \\
 \section{Representative End-to-End Example Runs}
 \label{app:runs}
 
-To make the verification workflow concrete, this appendix presents five complete, kernel-checked runs spanning all operating modes of our system: Layer~1 structural and citation auditing (Run~1), Layer~2 three-pass consensus extraction (Run~2), Tier~1 live bilateral verification for both proved authority splits (Run~3) and refuted misconceptions (Run~4), and Tier~2 isolated dynamic verification for contemporary halakhic questions (Run~5). Every listing below was re-executed verbatim under Lean~4.36.0 (\texttt{lake env lean}) in 0.54\,s total wall-clock time, with \texttt{\#print axioms} confirming zero axioms (\texttt{does not depend on any axioms}) on every theorem.
+To make the verification workflow concrete, this appendix presents six complete, kernel-checked runs spanning all operating modes of our system: Layer~1 structural and citation auditing (Run~1), Layer~2 three-pass consensus extraction (Run~2), Tier~1 live bilateral verification for both proved authority splits (Run~3) and refuted misconceptions (Run~4), Tier~2 isolated dynamic verification for contemporary halakhic questions (Run~5), and faithfulness-audited refutation of an adversarial self-contradictory claim (Run~6). Every listing below was re-executed verbatim under Lean~4.36.0 (\texttt{lake env lean}), with \texttt{\#print axioms} confirming zero axioms (\texttt{does not depend on any axioms}) on every theorem.
 
 \subsection*{Run 1: Layer 1 Structural and Cross-Reference Audit}
 \noindent\textbf{Input:} Sefaria William Davidson Edition trees for all 37 Bavli tractates, 63 Mishnah tractates, and 39 Tanakh books, together with 55,600 primary link-graph records. \textbf{Finding:} Kernel evaluation proves both that \texttt{Berakhot 63b:12} (amud index~125, segment~12) cites a non-existent verse (\texttt{Jeremiah 1:36}, whereas Jeremiah~1 contains 19 verses) and that \texttt{Nazir 33b} (amud index~65) is a verified empty amud inside Nazir's span.
@@ -248,5 +248,36 @@ end DynamicSitumta
 
 -- Isolated workspace exit 0 -> Verdict: PROVED_DYNAMIC (closed corpus unchanged)
 -- 'DynamicSitumta.live_bitcoin_situmta_proved' does not depend on any axioms
+\end{lstlisting}
+
+\subsection*{Run 6: Faithfulness-Audited Refutation of an Adversarial Self-Contradiction (REFUTED\_DYNAMIC)}
+\noindent\textbf{User query:} \emph{``One can and cannot, in the middle of Shabbat, briefly open a refrigerator that turns a light on in order to get food and then close it, because electricity is not fire, but rather construction.''} \textbf{Pipeline trace:} A naive translator without faithfulness auditing drops ``one can'' and tests only a single prohibition predicate, misreporting the contradictory statement as proved. Under literal-polarity separation and the independent faithfulness auditor, the verifier keeps the objective halakhic model distinct from the user's literal conjunction (including both the self-contradiction $\texttt{permitted}=\texttt{true} \land \texttt{permitted}=\texttt{false}$ and the explicit causal premises), so Lean~4.36.0 formally proves its negation with zero custom axioms and returns \textbf{REFUTED\_DYNAMIC}.
+
+\begin{lstlisting}[style=leanrun]
+namespace DynamicShabbatFridge
+inductive ShabbatAction where
+  | openFridgeLightOn
+  deriving DecidableEq
+
+def permittedLechatchilah : ShabbatAction -> Bool
+  | .openFridgeLightOn => false
+
+def isFire : ShabbatAction -> Bool
+  | .openFridgeLightOn => true
+
+def isConstruction : ShabbatAction -> Bool
+  | .openFridgeLightOn => false
+
+theorem live_shabbat_fridge_contradiction_refuted :
+    Not ((permittedLechatchilah .openFridgeLightOn = true /\
+          permittedLechatchilah .openFridgeLightOn = false) /\
+         isFire .openFridgeLightOn = false /\
+         isConstruction .openFridgeLightOn = true) := by
+  decide +kernel
+end DynamicShabbatFridge
+
+-- Bilateral check: P rejected; Not P compiles (exit 0) -> Verdict: REFUTED_DYNAMIC
+-- 'DynamicShabbatFridge.live_shabbat_fridge_contradiction_refuted'
+--   does not depend on any axioms
 \end{lstlisting}
 

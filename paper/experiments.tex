@@ -85,42 +85,45 @@ Guided by calibration, we executed the full high-precision pipeline across all 5
 \subsection{Two-Tier Live Halakhic Statement Verification}
 \label{sec:exp_checker}
 
-Following the whole-Shas rerun, we expanded all eight practical halakhic kernels in two structured waves covering everyday rulings across all four divisions of the \emph{Shulchan Aruch} (Orach Chaim, Yoreh Deah, Even HaEzer, and Choshen Mishpat) and \emph{Mishneh Torah}, and wired them into a two-stage, two-tier live verification server. Given a natural-language question, a compact router selects either a single closed kernel (Tier~1), an isolated dynamic rule model (Tier~2), or full-text Bavli source lookup for Aggadah. In Tier~1, the verifier compiles both $P$ and $\neg P$ under Lean~4.36.0 with up to two automatic compiler-error repairs; in Tier~2, an isolated zero-axiom model enforces strict positive-polarity translation so that false claims compile as formal refutations ($\vdash \neg P$).
+Following the whole-Shas rerun, we expanded all eight practical halakhic kernels across all four divisions of the \emph{Shulchan Aruch} (Orach Chaim, Yoreh Deah, Even HaEzer, Choshen Mishpat) and \emph{Mishneh Torah}, and deployed a public full-stack explorer and live verifier at \url{https://lean-talmud.pplx.app}. Backed by \texttt{deepseek-ai/DeepSeek-V4.1-Flash}, the router selects a closed kernel (Tier~1), an isolated dynamic model (Tier~2), or full-text Bavli lookup (Aggadah). Tier~1 tests both $P$ and $\neg P$ under Lean~4.36.0 with up to two compiler repairs; Tier~2 enforces literal-polarity translation guarded by the logical-faithfulness auditor (Section~\ref{sec:twotier}).
 
 \begin{table}[t!]
-\caption{Live end-to-end verification across all four divisions of classical Jewish law (HTTP 200, 0 custom axioms on every query).}
+\caption{Live end-to-end verification across classical halakha, contemporary cases, and adversarial contradictions (HTTP 200, 0 custom axioms).}
 \label{tab:live_eval}
 \centering\scriptsize
-\renewcommand{\arraystretch}{0.86}
-\setlength{\tabcolsep}{2.8pt}
+\renewcommand{\arraystretch}{0.82}
+\setlength{\tabcolsep}{2.4pt}
 \begin{tabular}{@{}llll@{}}
 \toprule
 Query Summary & Tier / Kernel & Verdict & Tur \\
 \midrule
 Dairy in clean 24h meat pot & T1: Kashrut & Refuted & YD \\
 Kashering earthenware pot & T1: Kashrut & Refuted & YD \\
+Plain water kosher and pareve & T1: Kashrut & Proved & YD \\
 Fish and dairy (Rema vs.\ Mechaber) & T1: Kashrut & Proved & YD \\
 Pre-set Shabbat timer (\emph{sha'on}) & T1: Shabbat & Proved & OC \\
 Electric bulb for Chanukah lamp & T1: Moed & Refuted & OC \\
 Omit Ya'aleh v'Yavo, R.C.\ Maariv & T1: Berachot & Refuted & OC \\
 Kohen at brother-in-law funeral & T1: Ethics & Refuted & YD \\
-C-section firstborn Pidyon HaBen & T1: Ethics & Refuted & YD \\
 Employer delaying wages (Bal Talin) & T1: CivilLaw & Proved & CM \\
 Interest without \emph{heter iska} & T1: CivilLaw & Refuted & YD/CM \\
 Bitcoin via \emph{kinyan situmta} & T2: Dynamic & Proved & CM \\
+Homemade Chalav Yisrael cookie & T2: Dynamic & Proved & YD \\
+Tunisian tuna + non-kosher bread & T2: Dynamic & Refuted & YD \\
+``Can and cannot'' Shabbat fridge & T2: Dynamic & Refuted & OC \\
 Rabbi Akiva laughing at Temple & Source lookup & Bavli ref. & Aggadah \\
 \bottomrule
 \end{tabular}
-\vspace{-4pt}
+\vspace{-6pt}
 \end{table}
 
-Table~\ref{tab:live_eval} summarizes live end-to-end verification across twelve representative queries spanning every division of classical halakha, including subtle Ashkenazi-versus-Sephardi authority splits (such as eating fish with dairy under the Rema versus the Mechaber, and reheating cold soup in a primary vessel on Shabbat), bilateral refutations of common misconceptions (electric Chanukah bulbs, C-section firstborn redemption, Kohen corpse impurity for in-laws, and omitting \emph{Ya'aleh v'Yavo} at Rosh Chodesh evening prayer), modern commercial edge cases escalated cleanly to Tier~2 (Bitcoin acquisition under merchant custom, \emph{kinyan situmta}), and narrative Aggadah routed cleanly to verbatim Bavli passage lookup (Makkot 24b). Every query returned HTTP 200 with zero custom axioms and sub-two-second Lean~4 kernel check time; complete end-to-end traces, verbatim Lean~4 code, and kernel axiom audits appear in Appendix~\ref{app:runs}.
+Table~\ref{tab:live_eval} summarizes fifteen live queries spanning authority splits (Rema vs.\ Mechaber on fish with dairy), refuted misconceptions (electric Chanukah bulbs, Kohen impurity for in-laws, Rosh Chodesh \emph{Ya'aleh v'Yavo}), multi-factor Tier~2 cases (Bitcoin \emph{kinyan situmta}, homemade Chalav Yisrael cookies, Tunisian tuna with non-kosher bread via \emph{bishul}/\emph{pat akum}), adversarial self-contradictions (``can and cannot'' Shabbat fridge), and Aggadah lookup (Makkot 24b). Disabling hidden reasoning tokens on routing and faithfulness auditing while capping Lean synthesis at low effort ($6{,}144$ max tokens) eliminated empty-content truncation and cut latency roughly $3\times$ to $1.9\text{s}$--$10.8\text{s}$ (sub-two-second Lean checks, zero custom axioms; full traces in Appendix~\ref{app:runs}).
 
 \section{Discussion}
 \label{sec:discussion}
 
-We studied whole-corpus formalization of a contested historical legal canon inside a proof-checker kernel, implementing a two-layer Lean~4 architecture across the entire Babylonian Talmud. Our empirical findings across 5,349 amudim, 14,856 readings, and 3,977 compiled theorems yield three conclusions. First, separating structural verification (Layer~1) from closed, opinion-parameterized kernels (Layer~2) makes whole-corpus auditing tractable: mechanical checking exposes concrete link-graph defects (52 dangling citations and one unmapped Mishnah) while keeping disputed authorities consistent through explicit type parameters rather than silent axioms. Second, deterministic provenance gates with three-pass consensus make automated formalization selective: 99.99\% of readings compile, Aggadah false positives drop to 0\%, and 91.4\% of routed amudim reach unanimous agreement on applicability for $\$137.55$ in API compute. Third, bilateral verification ($P$ vs.\ $\neg P$) inside closed kernels paired with isolated Tier~2 escalation turns a static formal corpus into an auditable query engine without compromising core axiom hygiene.
+Across 5,349 amudim, 14,856 readings, and 3,977 compiled theorems, our two-layer Lean~4 formalization yields three conclusions. First, separating structural verification (Layer~1) from opinion-parameterized kernels (Layer~2) makes whole-corpus auditing tractable: mechanical checking exposes concrete link-graph defects (52 dangling citations, one unmapped Mishnah) while keeping disputed authorities consistent via type parameters. Second, provenance gates with three-pass consensus make automated formalization selective: 99.99\% of readings compile, Aggadah false positives drop to 0\%, and 91.4\% of routed amudim reach unanimous agreement for $\$137.55$ in compute. Third, bilateral verification ($P$ vs.\ $\neg P$) paired with faithfulness-audited Tier~2 isolation turns a static corpus into a public, auditable query engine without compromising axiom hygiene.
 
-\minihead{Limitations.} Three limitations merit note. First, Lean~4 compilation and verbatim quotation checks verify syntactic soundness and provenance, not deep philological faithfulness to medieval commentaries (Rashi, Tosafot, or later \emph{Acharonim}); a reading can compile cleanly while omitting a subtle nuance. Second, our 22.1\% consensus yield reflects deliberate conservatism: closed finite signatures admit only arguments matching pre-modeled decision functions, leaving procedural and multi-folio sugyot unformalized until kernels expand. Third, Tier~2 dynamic models check internal consistency of on-demand rules without three-pass corpus consensus, and should be read as structured analytical sketches rather than canonical encodings.
+\minihead{Limitations.} Three limitations merit note. First, Lean compilation and verbatim quotes verify syntactic soundness and provenance, not philological faithfulness to medieval commentaries (Rashi, Tosafot, \emph{Acharonim}). Second, our 22.1\% consensus yield reflects deliberate conservatism: closed finite signatures exclude procedural and multi-folio sugyot until kernels expand. Third, Tier~2 dynamic models verify on-demand consistency without three-pass consensus and should be read as analytical sketches rather than canonical encodings.
 
-\minihead{Future work.} Three directions follow naturally. First, cross-family consensus (combining readings from independent model families rather than three samples from one model) can reduce correlated interpretive errors at low compute cost. Second, extending both layers to the Jerusalem Talmud, \emph{Mishneh Torah}, \emph{Tur}, and \emph{Shulchan Aruch} with its glosses would enable formal cross-epoch tracking of how Talmudic disputes crystallize into settled law. Finally, encoding multi-amud dialectical chains as explicit proof trees would allow a proof assistant to verify complete arguments from opening Mishnah through objection, resolution, and final ruling.
+\minihead{Future work.} Next steps include cross-family consensus to reduce correlated interpretive errors, extending both layers to the Jerusalem Talmud, \emph{Mishneh Torah}, \emph{Tur}, and \emph{Shulchan Aruch} to track how disputes settle into law, and encoding multi-amud dialectical chains as explicit proof trees from Mishnah to ruling.
