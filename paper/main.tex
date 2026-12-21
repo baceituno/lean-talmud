@@ -18,32 +18,32 @@ Applying automated formalization directly to a dialectical legal canon such as t
   accarr/.style={-{Stealth[length=2.1mm,width=1.5mm]},semithick,draw=accent},
   card/.style={draw=slate!70,rounded corners=3.5pt,fill=white,align=center,inner sep=4pt}
 ]
-% === PANEL (a): Two-Layer Corpus Formalization & Three-Pass Consensus (x: 0.0 .. 11.4) ===
-\node[font=\small\bfseries,anchor=south] at (5.70,5.20) {(a) Two-layer whole-corpus formalization and three-pass consensus};
+% === PANEL (a): Two-Layer Corpus Formalization & Three-Pass Consensus (x: 0.00 .. 13.65) ===
+\node[font=\small\bfseries,anchor=south] at (6.825,5.38) {(a) Two-layer whole-corpus formalization and three-pass consensus};
 
-% Primary corpus card
-\node[card,minimum width=2.30cm,minimum height=3.85cm,fill=slate!4] (src) at (1.15,2.98) {%
-  \scriptsize\textbf{Primary Corpus}\\[5pt]
-  \scriptsize 37 Bavli tractates\\[2pt]
-  \scriptsize 5,349 amudim\\[2pt]
-  \scriptsize 81,793 segments\\[2pt]
-  \scriptsize 63 Mishnah\\[2pt]
-  \scriptsize 39 Tanakh books\\[3pt]
+% Primary corpus card (x: 0.00 .. 2.45, y: 1.00 .. 5.20)
+\node[card,text width=2.17cm,minimum height=4.20cm,fill=slate!4] (src) at (1.225,3.10) {%
+  \scriptsize\textbf{Primary Corpus}\\[6pt]
+  \scriptsize 37 Bavli tractates\\[3pt]
+  \scriptsize 5,349 amudim\\[3pt]
+  \scriptsize 81,793 segments\\[3pt]
+  \scriptsize 63 Mishnah\\[3pt]
+  \scriptsize 39 Tanakh books\\[4pt]
   \scriptsize Sefaria link graph};
 
-% Layer 1 box (top: y = 3.55 .. 4.90)
-\draw[fill=slate!4,draw=slate!70,thick,rounded corners=4pt] (2.78,3.55) rectangle (11.40,4.90);
-\node[font=\scriptsize\bfseries,text=slate,anchor=west] at (2.96,4.66) {Layer 1: Structural \& Referential Integrity (Kernel-Verified)};
-\node[card,minimum width=2.48cm,minimum height=0.72cm] (l1a) at (4.18,4.03) {\scriptsize Balanced coordinate trees\\[-1pt]\scriptsize $O(\log n)$ membership};
-\node[card,minimum width=2.48cm,minimum height=0.72cm] (l1b) at (7.09,4.03) {\scriptsize 55,548 valid / 52 dangling\\[-1pt]\scriptsize cross-ref proofs};
-\node[card,minimum width=2.48cm,minimum height=0.72cm] (l1c) at (10.00,4.03) {\scriptsize 318 teiku / 308 teyuvta\\[-1pt]\scriptsize pinned to segments};
+% Layer 1 container (x: 2.95 .. 13.65, y: 3.65 .. 5.20)
+\draw[fill=slate!4,draw=slate!70,thick,rounded corners=4pt] (2.95,3.65) rectangle (13.65,5.20);
+\node[font=\scriptsize\bfseries,text=slate,anchor=west] at (3.15,4.94) {Layer 1: Structural \& Referential Integrity (Kernel-Verified)};
+\node[card,text width=2.92cm,minimum height=0.84cm] (l1a) at (4.75,4.23) {\scriptsize Balanced coordinate trees\\[-1pt]\scriptsize $O(\log n)$ membership};
+\node[card,text width=2.92cm,minimum height=0.84cm] (l1b) at (8.30,4.23) {\scriptsize 55,548 valid, 52 dangling\\[-1pt]\scriptsize cross-ref proofs};
+\node[card,text width=2.92cm,minimum height=0.84cm] (l1c) at (11.85,4.23) {\scriptsize 318 teiku / 308 teyuvta\\[-1pt]\scriptsize pinned to segments};
 
-% Layer 2 box (bottom: y = 1.05 .. 3.30)
-\draw[fill=accent!5,draw=accent!75,thick,rounded corners=4pt] (2.78,1.05) rectangle (11.40,3.30);
-\node[font=\scriptsize\bfseries,text=accent,anchor=west] at (2.96,3.04) {Layer 2: 14 Closed Decidable Kernels (0 sorry, 0 custom axioms)};
-\node[card,draw=accent!70,minimum width=2.30cm,minimum height=1.35cm] (l2a) at (4.10,1.95) {\scriptsize\textbf{Stage 1 Router}\\[2pt]\scriptsize 14 kernels +\\[1pt]\scriptsize Aggadah/Other\\[1pt]\scriptsize 4,952 routed};
-\node[card,draw=accent!70,minimum width=2.68cm,minimum height=1.35cm] (l2b) at (7.09,1.95) {\scriptsize\textbf{3-Pass Reading}\\[2pt]\scriptsize Verbatim quote gate\\[1pt]\scriptsize Non-triviality check\\[1pt]\scriptsize $\le 2$ compiler repairs};
-\node[card,draw=accent!80,fill=accent!9,minimum width=2.30cm,minimum height=1.35cm] (l2c) at (10.08,1.95) {\scriptsize\textbf{Consensus ($\ge 2/3$)}\\[2pt]\scriptsize 1,095 amudim\\[1pt]\scriptsize 3,184 theorems\\[1pt]\scriptsize 35/37 tractates};
+% Layer 2 container (x: 2.95 .. 13.65, y: 1.00 .. 3.40)
+\draw[fill=accent!5,draw=accent!75,thick,rounded corners=4pt] (2.95,1.00) rectangle (13.65,3.40);
+\node[font=\scriptsize\bfseries,text=accent,anchor=west] at (3.15,3.14) {Layer 2: 14 Closed Decidable Kernels (0 sorry, 0 custom axioms)};
+\node[card,draw=accent!70,text width=2.92cm,minimum height=1.66cm] (l2a) at (4.75,2.02) {\scriptsize\textbf{Stage 1 Router}\\[2pt]\scriptsize 14 kernels +\\[1pt]\scriptsize Aggadah/Other\\[1pt]\scriptsize 4,952 routed};
+\node[card,draw=accent!70,text width=2.92cm,minimum height=1.66cm] (l2b) at (8.30,2.02) {\scriptsize\textbf{3-Pass Reading}\\[2pt]\scriptsize Verbatim quote gate\\[1pt]\scriptsize Non-triviality check\\[1pt]\scriptsize $\le 2$ compiler repairs};
+\node[card,draw=accent!80,fill=accent!9,text width=2.92cm,minimum height=1.66cm] (l2c) at (11.85,2.02) {\scriptsize\textbf{Consensus ($\ge 2/3$)}\\[2pt]\scriptsize 1,095 amudim\\[1pt]\scriptsize 3,184 theorems\\[1pt]\scriptsize 35/37 tractates};
 
 \draw[arr] (src.east |- l1a.west) -- (l1a.west);
 \draw[arr] (l1a.east) -- (l1b.west);
@@ -52,31 +52,31 @@ Applying automated formalization directly to a dialectical legal canon such as t
 \draw[accarr] (l2a.east) -- (l2b.west);
 \draw[accarr] (l2b.east) -- (l2c.west);
 
-% Bottom audit strip (Panel a: x = 0.0 .. 11.40)
-\node[draw=accent!65,fill=accent!8,rounded corners=3.5pt,minimum width=11.40cm,minimum height=0.58cm,align=center,inner sep=4pt,font=\scriptsize] at (5.70,0.42) {%
+% Bottom audit strip (Panel a: x = 0.00 .. 13.65)
+\node[draw=accent!65,fill=accent!8,rounded corners=3.5pt,minimum width=13.65cm,minimum height=0.58cm,align=center,inner sep=4pt,font=\scriptsize] at (6.825,0.44) {%
   \textbf{Deterministic Audit Gate:}\; Lean 4.36.0 kernel reduction, zero custom axioms, 3,977 total repo theorems};
 
-% === PANEL (b): Two-Tier Bilateral Live Statement Verification (x: 11.95 .. 18.65) ===
-\node[font=\small\bfseries,anchor=south] at (15.30,5.20) {(b) Bilateral live verification ($P$ vs.\ $\neg P$)};
+% === PANEL (b): Two-Tier Bilateral Live Statement Verification (x: 14.20 .. 21.70) ===
+\node[font=\small\bfseries,anchor=south] at (17.95,5.38) {(b) Bilateral live verification ($P$ vs.\ $\neg P$)};
 
-\draw[fill=slate!3,draw=slate!45,rounded corners=4pt] (11.95,1.05) rectangle (18.65,4.90);
+\draw[fill=slate!3,draw=slate!45,thick,rounded corners=4pt] (14.20,1.00) rectangle (21.70,5.20);
 
-\node[card,minimum width=6.15cm,minimum height=0.52cm,fill=white] (q) at (15.30,4.50) {%
-  \scriptsize Natural-language halakhic claim $q$ or direct Lean 4 proposition $P$};
+\node[card,text width=6.80cm,minimum height=0.56cm,fill=white] (q) at (17.95,4.72) {%
+  \scriptsize Natural-language halakhic claim $q$ or Lean 4 proposition $P$};
 
-\node[card,draw=accent!75,fill=accent!8,minimum width=2.92cm,minimum height=1.24cm] (t1) at (13.68,3.20) {%
-  \scriptsize\textbf{Tier 1: Closed Kernel}\\[1pt]
-  \scriptsize Route to 1 of 14 kernels\\[0pt]
-  \scriptsize Compile $P$ and $\neg P$\\[0pt]
+\node[card,draw=accent!75,fill=accent!8,text width=3.12cm,minimum height=1.52cm] (t1) at (16.11,3.22) {%
+  \scriptsize\textbf{Tier 1: Closed Kernel}\\[2pt]
+  \scriptsize Route to 1 of 14 kernels\\[1pt]
+  \scriptsize Compile $P$ and $\neg P$\\[1pt]
   \scriptsize inside Lean's kernel};
 
-\node[card,draw=terracotta!75,fill=terracotta!7,minimum width=2.92cm,minimum height=1.24cm] (t2) at (16.92,3.20) {%
-  \scriptsize\textbf{Tier 2: Dynamic Model}\\[1pt]
-  \scriptsize Novel/modern rule $q$\\[0pt]
-  \scriptsize Literal-polarity + audit\\[0pt]
+\node[card,draw=terracotta!75,fill=terracotta!7,text width=3.12cm,minimum height=1.52cm] (t2) at (19.79,3.22) {%
+  \scriptsize\textbf{Tier 2: Dynamic Model}\\[2pt]
+  \scriptsize Novel/modern rule $q$\\[1pt]
+  \scriptsize Literal-polarity + audit\\[1pt]
   \scriptsize 0 sorry, 0 custom axioms};
 
-\node[card,draw=slate!70,fill=white,minimum width=6.15cm,minimum height=0.72cm] (out) at (15.30,1.56) {%
+\node[card,draw=slate!70,fill=white,text width=6.80cm,minimum height=0.84cm] (out) at (17.95,1.60) {%
   \scriptsize\textbf{Bilateral Verdicts:}\; \textcolor{accent}{\textbf{PROVED}} ($\vdash P$),\; \textcolor{terracotta}{\textbf{REFUTED}} ($\vdash \neg P$),\\[1pt]
   \scriptsize or \textbf{Source Lookup} over 81,793 Bavli segments for Aggadah};
 
@@ -85,11 +85,11 @@ Applying automated formalization directly to a dialectical legal canon such as t
 \draw[accarr] (t1.south) -- (out.north -| t1.south);
 \draw[arr] (t2.south) -- (out.north -| t2.south);
 
-\node[draw=slate!60,fill=slate!5,rounded corners=3.5pt,minimum width=6.70cm,minimum height=0.58cm,align=center,inner sep=4pt,font=\scriptsize] at (15.30,0.42) {%
+\node[draw=slate!60,fill=slate!5,rounded corners=3.5pt,minimum width=7.50cm,minimum height=0.58cm,align=center,inner sep=4pt,font=\scriptsize] at (17.95,0.44) {%
   Opinion parameter $\theta\in\Theta$ preserves disputes (e.g., Mechaber vs.\ Rema)};
 \end{tikzpicture}%
 }
-\caption{Architecture of \textsc{lean-talmud}. (a)~Layer~1 encodes the complete structural, referential, and dialectical skeleton of all 37 Bavli tractates, 63 Mishnah tractates, and 39 Tanakh books inside pre-balanced decision trees, while Layer~2 routes all 5,349 amudim into 14 closed decidable semantic kernels and admits only theorems surviving three-pass verbatim provenance and Lean~4.36.0 compilation. (b)~For interactive queries, a two-tier verifier tests both $P$ and $\neg P$ inside the closed kernels (Tier~1) or inside an isolated, zero-axiom dynamic rule model for contemporary edge cases (Tier~2), falling back to full-text Bavli lookup for non-normative Aggadah.}
+\caption{Architecture of \textsc{lean-talmud}. (a)~Layer~1 encodes the complete structural, referential, and dialectical skeleton of all 37 Bavli tractates, 63 Mishnah tractates, and 39 Tanakh books inside pre-balanced decision trees, while Layer~2 routes all 5,349 amudim into 14 closed decidable semantic kernels and admits only theorems surviving three-pass verbatim provenance and Lean~4.36.0 compilation. (b)~For interactive queries, a two-tier verifier tests both $P$ and $\neg P$ inside the closed kernels (Tier~1) or inside an isolated, zero-axiom dynamic rule model with logical-faithfulness auditing for contemporary edge cases (Tier~2), falling back to full-text Bavli lookup for non-normative Aggadah.}
 \label{fig:architecture}
 \end{figure*}
 
