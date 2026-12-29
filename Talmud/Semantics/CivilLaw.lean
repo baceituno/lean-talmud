@@ -300,4 +300,63 @@ Neighbors in a shared courtyard can compel building a 4-amah privacy wall (`heze
 def canCompelPrivacyWall (isSharedCourtyard : Bool) (wallHeightAmot : Nat) : Bool :=
   isSharedCourtyard && wallHeightAmot < 4
 
+/-- Borrower's defense to a lender's debt claim (`Ta'anat Halva'ah`, Bava Metzia 3a–3b, Shevuot 38b–41a, SA CM 70:1, 75:1–4, 82:1, 87:1). -/
+inductive LoanDefense where
+  | completeDenialKoferBakol       -- "I never borrowed at all" (`lo hayu devarim me'olam`): exempt from Torah oath; takes Rabbinic `shevuat heset`
+  | fullRepaymentParati            -- "I borrowed and repaid in full" (`parati`): on an oral loan (`milveh al peh`), believed via `migo` (could have denied borrowing), exempt from Torah oath (`shevuat heset` only); on a documented loan (`milveh bishtar`), NOT believed
+  | partialAdmissionModehBemiktzat -- "I owe only part of the loan" (whether "I borrowed less" or "I borrowed and repaid half"): NOT trusted without a Torah oath (`shevuat modeh bemiktzat`, Ex. 22:8); `migo` does NOT apply (Bava Metzia 3a–3b, SA CM 75:1–2, 87:1)
+  | fullAdmissionModehBakol        -- Admits the entire claimed debt: must pay, no oath needed
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Whether the principle of `Migo` ("he could have made a stronger winning claim") exempts the borrower from a Torah oath.
+Crucially, `modeh bemiktzat` (partial admission) is an explicit Torah exception that OVERRIDES `migo`:
+even though the borrower could have denied the whole loan or claimed full repayment, he is NOT trusted via `migo`
+and is suspected of obfuscation (`ishtamutei`, Rabbah on Bava Metzia 3a), requiring a Biblical oath (Shevuot 38b–41a, SA CM 75:1–2, 87:1). -/
+def migoExemptsFromTorahOath (defense : LoanDefense) (hasLoanDocumentShtar : Bool) (hasTwoWitnesses : Bool) : Bool :=
+  if hasLoanDocumentShtar || hasTwoWitnesses then
+    false
+  else
+    match defense with
+    | .fullRepaymentParati => true
+    | .completeDenialKoferBakol => false
+    | .partialAdmissionModehBemiktzat => false
+    | .fullAdmissionModehBakol => false
+
+/-- Required oath for a borrower's loan defense (Bava Metzia 3a–3b, Shevuot 40b–41a, SA CM 70:1, 75:1–2, 82:1, 87:1). -/
+def loanDefenseRequiredOath (defense : LoanDefense) (hasLoanDocumentShtar : Bool) : CourtOathType :=
+  match defense with
+  | .fullAdmissionModehBakol => .noOathRequired
+  | .partialAdmissionModehBemiktzat => .torahOathModehBemiktzat
+  | .completeDenialKoferBakol =>
+      if hasLoanDocumentShtar then .noOathRequired else .rabbinicShevuatHeset
+  | .fullRepaymentParati =>
+      if hasLoanDocumentShtar then .noOathRequired else .rabbinicShevuatHeset
+
+/-- Whether a borrower's defense is trusted without a Torah oath (`shevuat de'oraita`) on an oral loan (`milveh al peh`, no `shtar`):
+- `fullRepaymentParati`: trusted without Torah oath (via `migo` of `lo hayu devarim me'olam`, subject only to Rabbinic `shevuat heset`, SA CM 70:1, 82:1).
+- `completeDenialKoferBakol`: trusted against Torah oath (subject only to Rabbinic `shevuat heset`, SA CM 87:1).
+- `partialAdmissionModehBemiktzat`: NOT trusted without a Biblical oath (`shevuat modeh bemiktzat`); `migo` does NOT apply (Bava Metzia 3a–3b, SA CM 75:1–2, 87:1).
+- On a documented loan (`shtar`), `parati` without a receipt is NOT believed (`shtarach beyadi mai ba'i`, SA CM 82:2). -/
+def borrowerDefenseTrustedWithoutTorahOath (defense : LoanDefense) (hasLoanDocumentShtar : Bool) : Bool :=
+  if hasLoanDocumentShtar then
+    false
+  else
+    match defense with
+    | .fullRepaymentParati => true
+    | .completeDenialKoferBakol => true
+    | .partialAdmissionModehBemiktzat => false
+    | .fullAdmissionModehBakol => false
+
+/-- Fundamental Bavli theorem (Bava Metzia 3a–3b, SA CM 75:1–2, 87:1):
+On an oral loan, full repayment (`parati`) is trusted via `migo` without a Torah oath,
+whereas partial admission (`modeh bemiktzat`) does NOT receive `migo`, is NOT trusted without a Torah oath,
+and requires a Biblical `shevuat modeh bemiktzat`. -/
+theorem modehBemiktzatOverridesMigo :
+    borrowerDefenseTrustedWithoutTorahOath .fullRepaymentParati false = true ∧
+    migoExemptsFromTorahOath .fullRepaymentParati false false = true ∧
+    borrowerDefenseTrustedWithoutTorahOath .partialAdmissionModehBemiktzat false = false ∧
+    migoExemptsFromTorahOath .partialAdmissionModehBemiktzat false false = false ∧
+    loanDefenseRequiredOath .partialAdmissionModehBemiktzat false = .torahOathModehBemiktzat := by
+  decide +kernel
+
 end Talmud.Semantics.CivilLaw

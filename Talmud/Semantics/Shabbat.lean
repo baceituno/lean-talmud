@@ -316,4 +316,85 @@ def knotOnShabbatPermitted (isDoublePermanentKnot : Bool) (intendedToStayOver24H
 def eruvChatzerotValid (hasEnclosureTzuratHaPetach : Bool) (hasSharedFoodEruv : Bool) (hasSecularLeaseSechirutReshut : Bool) : Bool :=
   hasEnclosureTzuratHaPetach && hasSharedFoodEruv && hasSecularLeaseSechirutReshut
 
+/-- Maximum area (in square amot) of a non-residential enclosure (`karpaf shelo hukaf ledirah`)
+in which carrying is permitted: 2 `beit se'ah` = 5,000 square amot (Eruvin 23a–23b, SA OC 358:1). -/
+def twoBeitSeahSqAmot : Nat := 5000
+
+/-- Classical halakhic dispute (`machloket poskim`) over whether a modern landscaped urban public park
+(with paths, benches, lighting, and regular daily recreational visitors, but without residential dwellings inside)
+counts as enclosed for residential use (`hukaf ledirah`) or as a disqualifying `karpaf` (> 2 `beit se'ah`, Eruvin 23a–25b, SA OC 358:1–9). -/
+inductive KarpafParkShitta where
+  | stringentPoskim -- e.g., Chazon Ish / strict reading of SA OC 358:1 & MB 358:59: open parkland without dwellings remains `lo hukaf ledirah` (a disqualifying `karpaf`) if > 5,000 sq amot
+  | lenientPoskim   -- e.g., poskim treating actively developed urban parks used daily by residents for recreation (`tashmish dirah`) and enclosed for park visitors as `hukaf ledirah` (not a disqualifying `karpaf`)
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Type of enclosed area evaluated for `karpaf` status under Eruvin 23a–25b and SA OC 358. -/
+inductive EnclosedAreaKind where
+  | residentialCourtyardOrCity -- Enclosed for actual dwelling (`hukaf ledirah`): never a disqualifying `karpaf`
+  | unbuiltFieldOrWoodland     -- Open agricultural field, woods, or wasteland (`lo hukaf ledirah`): disqualifying `karpaf` if > 2 `beit se'ah` (5,000 sq amot)
+  | landscapedPublicPark       -- Modern urban public park with paths/benches/daily visitors: disputed (`KarpafParkShitta`) when > 5,000 sq amot
+  deriving DecidableEq, Repr, Inhabited
+
+/-- Whether an enclosed area is classified as a disqualifying `karpaf` (`karpaf shelo hukaf ledirah` > 2 `beit se'ah`,
+Eruvin 23a–25b, SA OC 358:1–9), which is treated like a `karmelit` (carrying > 4 amot prohibited) and invalidates an eruv
+unless excluded or breached (> 10 amot) and re-enclosed for residential use (SA OC 358:2). -/
+def isDisqualifyingKarpaf
+    (shitta : KarpafParkShitta)
+    (areaKind : EnclosedAreaKind)
+    (areaSqAmot : Nat)
+    (enclosedBeforeUseHukafVeAcharKachNityashev : Bool) : Bool :=
+  if areaSqAmot <= twoBeitSeahSqAmot then
+    false
+  else if enclosedBeforeUseHukafVeAcharKachNityashev then
+    true
+  else
+    match areaKind with
+    | .residentialCourtyardOrCity => false
+    | .unbuiltFieldOrWoodland => true
+    | .landscapedPublicPark =>
+        match shitta with
+        | .stringentPoskim => true
+        | .lenientPoskim => false
+
+/-- Complete Eruv validity check incorporating BOTH the standard `eruv chatzerot` prerequisites
+(walls/`tzurat hapetach`, shared food, `sechirat reshut`) AND the `karpaf` check (Eruvin 23a–25b, SA OC 358, 366, 382):
+if an unexcluded enclosed area inside the eruv is a disqualifying `karpaf`, the eruv does NOT permit carrying there. -/
+def eruvPermitsCarryingInArea
+    (shitta : KarpafParkShitta)
+    (areaKind : EnclosedAreaKind)
+    (areaSqAmot : Nat)
+    (enclosedBeforeUse : Bool)
+    (hasEnclosureTzuratHaPetach : Bool)
+    (hasSharedFoodEruv : Bool)
+    (hasSecularLeaseSechirutReshut : Bool) : Bool :=
+  eruvChatzerotValid hasEnclosureTzuratHaPetach hasSharedFoodEruv hasSecularLeaseSechirutReshut &&
+  (!isDisqualifyingKarpaf shitta areaKind areaSqAmot enclosedBeforeUse)
+
+/-- Authority-split theorem (Eruvin 23a–25b, SA OC 358:1–9): for a landscaped public park larger than 2 `beit se'ah` (e.g., 6,000 sq amot)
+enclosed for park use, whether it is classified as a disqualifying `karpaf` — and whether an eruv permits carrying inside it —
+depends explicitly on `KarpafParkShitta`. -/
+theorem publicParkKarpafDispute :
+    isDisqualifyingKarpaf .stringentPoskim .landscapedPublicPark 6000 false = true ∧
+    isDisqualifyingKarpaf .lenientPoskim .landscapedPublicPark 6000 false = false ∧
+    eruvPermitsCarryingInArea .stringentPoskim .landscapedPublicPark 6000 false true true true = false ∧
+    eruvPermitsCarryingInArea .lenientPoskim .landscapedPublicPark 6000 false true true true = true := by
+  decide +kernel
+
+/-- Competing halakhic categorizations of closing an electrical circuit on Shabbat (Chazon Ish OC 50:9 vs. R. Shlomo Zalman Auerbach Minchat Shlomo 1:9 & Igrot Moshe OC 4:84–85). -/
+inductive ElectricityShitta where
+  | chazonIshBoneh
+  | rShlomoZalmanAndIgrotMoshe
+  deriving DecidableEq, Repr, Inhabited
+
+inductive ElectricityMelachahBasis where
+  | fireMavir
+  | constructionBoneh
+  | rabbinicCircuitOnly
+  deriving DecidableEq, Repr, Inhabited
+
+def electricityMelachahCategory (shitta : ElectricityShitta) (hasIncandescentFilament : Bool) : ElectricityMelachahBasis :=
+  match shitta with
+  | .chazonIshBoneh => if hasIncandescentFilament then .fireMavir else .constructionBoneh
+  | .rShlomoZalmanAndIgrotMoshe => if hasIncandescentFilament then .fireMavir else .rabbinicCircuitOnly
+
 end Talmud.Semantics.Shabbat
